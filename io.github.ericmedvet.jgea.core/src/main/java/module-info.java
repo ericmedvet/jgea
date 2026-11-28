@@ -68,6 +68,4 @@ module io.github.ericmedvet.jgea.core {
   exports io.github.ericmedvet.jgea.core.solver.bi;
   exports io.github.ericmedvet.jgea.core.solver.bi.mapelites;
   exports io.github.ericmedvet.jgea.core.solver.multifidelity;
-
-  opens io.github.ericmedvet.jgea.core.representation.tree.numeric to org.junit.platform.commons;
 }
