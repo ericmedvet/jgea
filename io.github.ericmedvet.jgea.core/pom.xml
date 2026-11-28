@@ -35,4 +35,16 @@
     </dependency>
   </dependencies>
 
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <argLine>--add-opens io.github.ericmedvet.jgea.core/io.github.ericmedvet.jgea.core.representation.tree.numeric=org.junit.platform.commons</argLine>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
 </project>
