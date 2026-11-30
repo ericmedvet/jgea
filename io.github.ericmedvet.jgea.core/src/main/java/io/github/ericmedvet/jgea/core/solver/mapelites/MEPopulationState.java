@@ -59,8 +59,8 @@ public interface MEPopulationState<G, S, Q, P extends QualityBasedProblem<S, Q>>
       long nOfQualityEvaluations,
       NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>> archive
   ) {
-    PartialComparator<? super MEIndividual<G, S, Q>> comparator = (i1, i2) -> problem.qualityComparator()
-        .compare(i1.quality(), i2.quality());
+    PartialComparator<? super MEIndividual<G, S, Q>> comparator = problem.qualityComparator()
+        .comparing(MEIndividual::quality);
     record HardState<G, S, Q, P extends QualityBasedProblem<S, Q>>(
         LocalDateTime startingDateTime,
         long elapsedMillis,

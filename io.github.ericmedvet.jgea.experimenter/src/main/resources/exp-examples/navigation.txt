@@ -6,7 +6,8 @@ $sDescX = ds.e.n.x(of = ds.e.n.finalRobotP(of = ea.f.behavior(of = ea.f.quality(
 $sDescY = ds.e.n.y(of = ds.e.n.finalRobotP(of = ea.f.behavior(of = ea.f.quality())))
 $descRangeX = m.range(min = 0; max = 1)
 $descRangeY = m.range(min = 0; max = 1)
-$nOfPoints = 200
+$nOfPoints = 400
+$nOfBins = 20
 
 $arenaE = ds.arena.prepared(
   name = empty;
@@ -40,6 +41,11 @@ ea.experiment(
       name = ''me-{archive.name}+{mapper.name}'';
       descriptors = [$sDescX; $sDescY];
       archive = ea.s.me.a.voronoi(range1 = $descRangeX; range2 = $descRangeY; nOfPoints = $nOfPoints)
+    );
+    ea.s.mapElites(
+      name = ''me-{archive.name}+{mapper.name}'';
+      descriptors = [$sDescX; $sDescY];
+      archive = ea.s.me.a.grid2d(range1 = $descRangeX; range2 = $descRangeY; nOfBins1 = $nOfBins; nOfBins2 = $nOfBins)
     )
   ])
   * (problem = (simulation = (environment = (arena = [
@@ -49,14 +55,12 @@ ea.experiment(
   ])
   * [ds.e.navigation()])
   * [ds.sat.fromEnvironment()])
-  * [
-    ea.p.simToSbbmo(
+  * [ea.p.simToSbbmo(
       name = ''{simulation.environment.arena.name}'';
       dT = $dT;
       tRange = $tRange;
       toMinObjectives = [ds.e.n.finalD()]
-    )
-  ])
+    )])
   * [ea.run()];
   listeners = [
     ea.l.console(
@@ -64,7 +68,7 @@ ea.experiment(
         f.composition(of = ea.f.quality(of = ea.f.best()); then = $qFunction);
         f.size(of = ea.f.genotype(of = ea.f.best()); format = "%3d")
       ];
-      onlyLast = false
+      onlyLast = true
     );
 
     % ========= FITNESS PROGRESSION PLOTS
