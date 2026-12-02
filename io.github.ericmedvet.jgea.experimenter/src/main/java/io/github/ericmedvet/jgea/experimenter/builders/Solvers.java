@@ -61,6 +61,7 @@ import io.github.ericmedvet.jnb.core.Discoverable;
 import io.github.ericmedvet.jnb.core.Param;
 import io.github.ericmedvet.jnb.datastructure.Grid;
 import io.github.ericmedvet.jnb.datastructure.Pair;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.function.*;
@@ -72,7 +73,6 @@ public class Solvers {
   private Solvers() {
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q> Function<S, AsynchronousScheduledMFMapElites<G, S, Q>> asyncScheduledMfMapElites(
       @Param(value = "name", iS = "asyncScheduledMfMapElites[{schedule.name};rr={recomputationRatio:%0.2f}]") String name,
@@ -103,7 +103,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q, O> Function<S, StandardBiEvolver<G, S, Q, O>> biGa(
       @Param(value = "name", dS = "biGa") String name,
@@ -141,7 +140,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q, O> Function<S, MapElitesBiEvolver<G, S, Q, O>> biMapElites(
       @Param(value = "name", dS = "biMe") String name,
@@ -176,7 +174,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q> Function<S, CellularAutomataBasedSolver<G, S, Q>> cabea(
       @Param(value = "name", dS = "cabea") String name,
@@ -208,7 +205,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <S, Q> Function<S, CMAEvolutionaryStrategy<S, Q>> cmaEs(
       @Param(value = "name", dS = "cmaEs") String name,
@@ -223,7 +219,6 @@ public class Solvers {
     );
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G1, G2, S1, S2, S, Q> Function<S, CoMapElites<G1, G2, S1, S2, S, Q>> coMapElites(
       @Param(value = "name", iS = "coMe-{strategy}-{neighborRadius}-{maxNOfNeighbors}") String name,
@@ -276,7 +271,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <S, Q> Function<S, DifferentialEvolution<S, Q>> differentialEvolution(
       @Param(value = "name", dS = "de") String name,
@@ -299,7 +293,6 @@ public class Solvers {
     );
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q> Function<S, StandardEvolver<G, S, Q>> elitistGa(
       @Param(value = "name", dS = "elitistGa") String name,
@@ -342,7 +335,6 @@ public class Solvers {
       """
           ga(name = "srGp"; representation = ea.r.srTree(); mapper = ea.m.srTreeToNurf())
           """) // spotless:on
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q> Function<S, StandardEvolver<G, S, Q>> ga(
       @Param(value = "name", dS = "ga") String name,
@@ -376,7 +368,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q> Function<S, MultiArchiveMapElites<G, S, Q>> maMapElites2(
       @Param(value = "name", dS = "maMe2") String name,
@@ -404,7 +395,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q> Function<S, MapElites<G, S, Q>> mapElites(
       @Param(value = "name", dS = "me") String name,
@@ -431,7 +421,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q> Function<S, NsgaII<G, S, Q>> nsga2(
       @Param(value = "name", dS = "nsga2") String name,
@@ -459,7 +448,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <S, Q> Function<S, SpeciatedEvolver<Graph<Node, OperatorGraph.NonValuedArc>, S, Q>> oGraphea(
       @Param(value = "name", dS = "oGraphea") String name,
@@ -544,7 +532,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <S, Q> Function<S, OpenAIEvolutionaryStrategy<S, Q>> openAiEs(
       @Param(value = "name", dS = "openAiEs") String name,
@@ -571,7 +558,6 @@ public class Solvers {
     );
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <S, Q> Function<S, ParticleSwarmOptimization<S, Q>> pso(
       @Param(value = "name", dS = "pso") String name,
@@ -594,7 +580,6 @@ public class Solvers {
     );
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q> Function<S, RandomSearch<G, S, Q>> randomSearch(
       @Param(value = "name", dS = "rs") String name,
@@ -614,7 +599,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q> Function<S, RandomWalk<G, S, Q>> randomWalk(
       @Param(value = "name", dS = "rw") String name,
@@ -635,7 +619,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <G, S, Q> Function<S, ScheduledFidelityStandardEvolver<G, S, Q>> scheduledMfGa(
       @Param(value = "name", iS = "scheduledMfGa[{schedule.name}]") String name,
@@ -669,7 +652,6 @@ public class Solvers {
     };
   }
 
-  @SuppressWarnings("unused")
   @Cacheable
   public static <S, Q> Function<S, SimpleEvolutionaryStrategy<S, Q>> simpleEs(
       @Param(value = "name", dS = "es") String name,
@@ -692,5 +674,31 @@ public class Solvers {
         sigma,
         remap
     );
+  }
+
+  @Cacheable
+  public static <G, S, Q> Function<S, TraceElite<G, S, Q>> traceElites(
+      @Param(value = "name", dS = "te") String name,
+      @Param("representation") Function<G, Representation<G>> representation,
+      @Param(value = "mapper", dNPM = "ea.m.identity()") InvertibleMapper<G, S> mapper,
+      @Param(value = "nPop", dI = 100) int nPop,
+      @Param(value = "stop", dNPM = "ea.sc.nOfQualityEvaluations()") Predicate<? super MEPopulationState<G, S, Q, Individual<G, S, Q>, QualityBasedProblem<S, Q>>> stopCondition,
+      @Param("descriptor") Function<Individual<G, S, Q>, Collection<List<Number>>> descriptor,
+      @Param("archive") NumericalKeyArchive.Provider archiProvider,
+      @Param("iComparators") List<PartialComparator<? super Individual<G, S, Q>>> additionalIndividualComparators
+  ) {
+    return exampleS -> {
+      Representation<G> r = representation.apply(mapper.exampleFor(exampleS));
+      return new TraceElite<>(
+          mapper.mapperFor(exampleS),
+          r.factory(),
+          stopCondition,
+          r.mutations().getFirst(),
+          nPop,
+          descriptor,
+          archiProvider,
+          additionalIndividualComparators
+      );
+    };
   }
 }

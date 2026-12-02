@@ -4,6 +4,10 @@ $tRange = m.range(min = 0; max = 30)
 $qFunction = f.mapValue(key = "final.dist"; of = ea.f.behaviorQuality(); format = "%5.3f")
 $sDescX = ds.e.n.x(of = ds.e.n.finalRobotP(of = ea.f.behavior(of = ea.f.quality())))
 $sDescY = ds.e.n.y(of = ds.e.n.finalRobotP(of = ea.f.behavior(of = ea.f.quality())))
+$mDesc = f.each(
+  of = f.values(of = ds.e.n.trajectory(of = ea.f.behavior(of = ea.f.quality()); nOfPoints = 20));
+  mapF = f.all(fs = [ds.e.n.x(); ds.e.n.y()])
+)
 $descRangeX = m.range(min = 0; max = 1)
 $descRangeY = m.range(min = 0; max = 1)
 $nOfPoints = 400
@@ -37,6 +41,11 @@ ea.experiment(
   ])
   * [
     ea.s.ga(name = ''ga+{mapper.name}'');
+    ea.s.traceElites(
+      name = ''te-{archive.name}+{mapper.name}'';
+      descriptor = $mDesc;
+      archive = ea.s.me.a.voronoi(range1 = $descRangeX; range2 = $descRangeY; nOfPoints = $nOfPoints)
+    );
     ea.s.mapElites(
       name = ''me-{archive.name}+{mapper.name}'';
       descriptors = [$sDescX; $sDescY];
@@ -66,7 +75,8 @@ ea.experiment(
     ea.l.console(
       eFunctions = [
         f.composition(of = ea.f.quality(of = ea.f.best()); then = $qFunction);
-        f.size(of = ea.f.genotype(of = ea.f.best()); format = "%3d")
+        f.size(of = ea.f.genotype(of = ea.f.best()); format = "%3d");
+        ds.e.n.trajectory(of = ea.f.behavior(of = ea.f.quality(of = ea.f.best())); nOfPoints = 20)
       ];
       onlyLast = true
     );
@@ -82,7 +92,7 @@ ea.experiment(
     ea.l.savePlotForRun(
       path = $basePath + "{solver.name}/{problem.name}/{randomGenerator.seed}-archive.svg";
       plot = ea.plot.single.me(q = $qFunction);
-      kCondition = predicate.matches(f = f.mappableKey(key = "solver.name"); regex = "me.*");
+      kCondition = predicate.matches(f = f.mappableKey(key = "solver.name"); regex = "[mt]e.*");
       type = svg
     )
   ]
