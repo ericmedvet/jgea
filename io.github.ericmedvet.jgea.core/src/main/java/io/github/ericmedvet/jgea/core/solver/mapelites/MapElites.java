@@ -39,7 +39,7 @@ import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
 
-public class MapElites<G, S, Q> extends AbstractPopulationBasedIterativeSolver<MEPopulationState<G, S, Q, QualityBasedProblem<S, Q>>, QualityBasedProblem<S, Q>, MEIndividual<G, S, Q>, G, S, Q> {
+public class MapElites<G, S, Q> extends AbstractPopulationBasedIterativeSolver<MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedProblem<S, Q>>, QualityBasedProblem<S, Q>, MEIndividual<G, S, Q>, G, S, Q> {
 
   protected final int populationSize;
   private final Mutation<G> mutation;
@@ -49,7 +49,7 @@ public class MapElites<G, S, Q> extends AbstractPopulationBasedIterativeSolver<M
   public MapElites(
       Function<? super G, ? extends S> solutionMapper,
       Factory<? extends G> genotypeFactory,
-      Predicate<? super MEPopulationState<G, S, Q, QualityBasedProblem<S, Q>>> stopCondition,
+      Predicate<? super MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedProblem<S, Q>>> stopCondition,
       Mutation<G> mutation,
       int populationSize,
       List<Function<Individual<G, S, Q>, Number>> descriptors,
@@ -64,7 +64,7 @@ public class MapElites<G, S, Q> extends AbstractPopulationBasedIterativeSolver<M
   }
 
   @Override
-  public MEPopulationState<G, S, Q, QualityBasedProblem<S, Q>> init(
+  public MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedProblem<S, Q>> init(
       QualityBasedProblem<S, Q> problem,
       RandomGenerator random,
       Executor executor
@@ -81,7 +81,7 @@ public class MapElites<G, S, Q> extends AbstractPopulationBasedIterativeSolver<M
           )
       );
     }
-    MEPopulationState<G, S, Q, QualityBasedProblem<S, Q>> newState = MEPopulationState.empty(
+    MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedProblem<S, Q>> newState = MEPopulationState.empty(
         problem,
         stopCondition(),
         archive
@@ -120,10 +120,10 @@ public class MapElites<G, S, Q> extends AbstractPopulationBasedIterativeSolver<M
   }
 
   @Override
-  public MEPopulationState<G, S, Q, QualityBasedProblem<S, Q>> update(
+  public MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedProblem<S, Q>> update(
       RandomGenerator random,
       Executor executor,
-      MEPopulationState<G, S, Q, QualityBasedProblem<S, Q>> state
+      MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedProblem<S, Q>> state
   ) throws SolverException {
     Collection<MEIndividual<G, S, Q>> individuals = state.archive().contents();
     // build new genotypes

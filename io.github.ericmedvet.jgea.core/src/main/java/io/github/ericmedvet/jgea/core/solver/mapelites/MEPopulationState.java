@@ -22,6 +22,7 @@ package io.github.ericmedvet.jgea.core.solver.mapelites;
 import io.github.ericmedvet.jgea.core.order.PartialComparator;
 import io.github.ericmedvet.jgea.core.order.PartiallyOrderedCollection;
 import io.github.ericmedvet.jgea.core.problem.QualityBasedProblem;
+import io.github.ericmedvet.jgea.core.solver.Individual;
 import io.github.ericmedvet.jgea.core.solver.POCPopulationState;
 import io.github.ericmedvet.jgea.core.solver.State;
 import io.github.ericmedvet.jgea.core.solver.mapelites.archive.NumericalKeyArchive;
@@ -29,13 +30,13 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.function.Predicate;
 
-public interface MEPopulationState<G, S, Q, P extends QualityBasedProblem<S, Q>> extends POCPopulationState<MEIndividual<G, S, Q>, G, S, Q, P> {
-  NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>> archive();
+public interface MEPopulationState<G, S, Q, I extends Individual<G, S, Q>, P extends QualityBasedProblem<S, Q>> extends POCPopulationState<I, G, S, Q, P> {
+  NumericalKeyArchive<I, I> archive();
 
-  static <G, S, Q, P extends QualityBasedProblem<S, Q>> MEPopulationState<G, S, Q, P> empty(
+  static <G, S, Q, I extends Individual<G, S, Q>, P extends QualityBasedProblem<S, Q>> MEPopulationState<G, S, Q, I, P> empty(
       P problem,
       Predicate<State<?, ?>> stopCondition,
-      NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>> archive
+      NumericalKeyArchive<I, I> archive
   ) {
     return of(
         LocalDateTime.now(),
@@ -49,7 +50,7 @@ public interface MEPopulationState<G, S, Q, P extends QualityBasedProblem<S, Q>>
     );
   }
 
-  static <G, S, Q, P extends QualityBasedProblem<S, Q>> MEPopulationState<G, S, Q, P> of(
+  static <G, S, Q, I extends Individual<G, S, Q>, P extends QualityBasedProblem<S, Q>> MEPopulationState<G, S, Q, I, P> of(
       LocalDateTime startingDateTime,
       long elapsedMillis,
       long nOfIterations,
@@ -57,11 +58,11 @@ public interface MEPopulationState<G, S, Q, P extends QualityBasedProblem<S, Q>>
       Predicate<State<?, ?>> stopCondition,
       long nOfBirths,
       long nOfQualityEvaluations,
-      NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>> archive
+      NumericalKeyArchive<I, I> archive
   ) {
-    PartialComparator<? super MEIndividual<G, S, Q>> comparator = problem.qualityComparator()
-        .comparing(MEIndividual::quality);
-    record HardState<G, S, Q, P extends QualityBasedProblem<S, Q>>(
+    PartialComparator<? super I> comparator = problem.qualityComparator()
+        .comparing(Individual::quality);
+    record HardState<G, S, Q, I extends Individual<G, S, Q>, P extends QualityBasedProblem<S, Q>>(
         LocalDateTime startingDateTime,
         long elapsedMillis,
         long nOfIterations,
@@ -69,9 +70,9 @@ public interface MEPopulationState<G, S, Q, P extends QualityBasedProblem<S, Q>>
         Predicate<State<?, ?>> stopCondition,
         long nOfBirths,
         long nOfQualityEvaluations,
-        PartiallyOrderedCollection<MEIndividual<G, S, Q>> pocPopulation,
-        NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>> archive
-    ) implements MEPopulationState<G, S, Q, P> {}
+        PartiallyOrderedCollection<I> pocPopulation,
+        NumericalKeyArchive<I, I> archive
+    ) implements MEPopulationState<G, S, Q, I, P> {}
     return new HardState<>(
         startingDateTime,
         elapsedMillis,
@@ -85,10 +86,10 @@ public interface MEPopulationState<G, S, Q, P extends QualityBasedProblem<S, Q>>
     );
   }
 
-  default MEPopulationState<G, S, Q, P> updatedWithIteration(
+  default MEPopulationState<G, S, Q, I, P> updatedWithIteration(
       long nOfNewBirths,
       long nOfNewQualityEvaluations,
-      NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>> archive
+      NumericalKeyArchive<I, I> archive
   ) {
     return of(
         startingDateTime(),
@@ -103,7 +104,7 @@ public interface MEPopulationState<G, S, Q, P extends QualityBasedProblem<S, Q>>
   }
 
   @Override
-  default MEPopulationState<G, S, Q, P> updatedWithProblem(P problem) {
+  default MEPopulationState<G, S, Q, I, P> updatedWithProblem(P problem) {
     return of(
         startingDateTime(),
         elapsedMillis(),

@@ -148,7 +148,7 @@ public class Solvers {
       @Param("representation") Function<G, Representation<G>> representation,
       @Param(value = "mapper", dNPM = "ea.m.identity()") InvertibleMapper<G, S> mapper,
       @Param(value = "nPop", dI = 100) int nPop,
-      @Param(value = "stop", dNPM = "ea.sc.nOfQualityEvaluations()") Predicate<? super MEPopulationState<G, S, Q, QualityBasedBiProblem<S, O, Q>>> stopCondition,
+      @Param(value = "stop", dNPM = "ea.sc.nOfQualityEvaluations()") Predicate<? super MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedBiProblem<S, O, Q>>> stopCondition,
       @Param("descriptors") List<Function<Individual<G, S, Q>, Number>> descriptors,
       @Param("archive") NumericalKeyArchive.Provider archiProvider,
       @Param("fitnessReducer") BinaryOperator<Q> fitnessReducer,
@@ -411,7 +411,7 @@ public class Solvers {
       @Param("representation") Function<G, Representation<G>> representation,
       @Param(value = "mapper", dNPM = "ea.m.identity()") InvertibleMapper<G, S> mapper,
       @Param(value = "nPop", dI = 100) int nPop,
-      @Param(value = "stop", dNPM = "ea.sc.nOfQualityEvaluations()") Predicate<? super MEPopulationState<G, S, Q, QualityBasedProblem<S, Q>>> stopCondition,
+      @Param(value = "stop", dNPM = "ea.sc.nOfQualityEvaluations()") Predicate<? super MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedProblem<S, Q>>> stopCondition,
       @Param("descriptors") List<Function<Individual<G, S, Q>, Number>> descriptors,
       @Param("archive") NumericalKeyArchive.Provider archiProvider,
       @Param("iComparators") List<PartialComparator<? super MEIndividual<G, S, Q>>> additionalIndividualComparators

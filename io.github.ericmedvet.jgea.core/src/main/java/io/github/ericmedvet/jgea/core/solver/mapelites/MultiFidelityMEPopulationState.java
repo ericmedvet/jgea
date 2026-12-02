@@ -27,7 +27,7 @@ import io.github.ericmedvet.jgea.core.solver.mapelites.archive.NumericalKeyArchi
 import java.time.LocalDateTime;
 import java.util.function.Predicate;
 
-public interface MultiFidelityMEPopulationState<G, S, Q, P extends MultifidelityQualityBasedProblem<S, Q>> extends MEPopulationState<G, S, Q, P>, MultiFidelityPOCPopulationState<MEIndividual<G, S, Q>, G, S, Q, P> {
+public interface MultiFidelityMEPopulationState<G, S, Q, P extends MultifidelityQualityBasedProblem<S, Q>> extends MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, P>, MultiFidelityPOCPopulationState<MEIndividual<G, S, Q>, G, S, Q, P> {
 
   static <G, S, Q, P extends MultifidelityQualityBasedProblem<S, Q>> MultiFidelityMEPopulationState<G, S, Q, P> empty(
       P problem,

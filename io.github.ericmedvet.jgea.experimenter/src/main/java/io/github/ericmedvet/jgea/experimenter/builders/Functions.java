@@ -515,10 +515,10 @@ public class Functions {
   }
 
   @Cacheable
-  public static <X, G, S, Q> NamedFunction<X, NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>>> meArchive(
-      @Param(value = "of", dNPM = "f.identity()") Function<X, MEPopulationState<G, S, Q, ?>> beforeF
+  public static <X, G, S, Q, I extends Individual<G, S, Q>> NamedFunction<X, NumericalKeyArchive<I, I>> meArchive(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, MEPopulationState<G, S, Q, I, ?>> beforeF
   ) {
-    Function<MEPopulationState<G, S, Q, ?>, NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>>> f = MEPopulationState::archive;
+    Function<MEPopulationState<G, S, Q, I, ?>, NumericalKeyArchive<I, I>> f = MEPopulationState::archive;
     return NamedFunction.from(f, "archive").compose(beforeF);
   }
 

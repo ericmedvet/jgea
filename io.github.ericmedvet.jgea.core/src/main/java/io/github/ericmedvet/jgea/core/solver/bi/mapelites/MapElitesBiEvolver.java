@@ -43,7 +43,7 @@ import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import java.util.stream.IntStream;
 
-public class MapElitesBiEvolver<G, S, Q, O> extends AbstractBiEvolver<MEPopulationState<G, S, Q, QualityBasedBiProblem<S, O, Q>>, QualityBasedBiProblem<S, O, Q>, MEIndividual<G, S, Q>, G, S, Q, O> {
+public class MapElitesBiEvolver<G, S, Q, O> extends AbstractBiEvolver<MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedBiProblem<S, O, Q>>, QualityBasedBiProblem<S, O, Q>, MEIndividual<G, S, Q>, G, S, Q, O> {
 
   protected final int populationSize;
   private final Mutation<G> mutation;
@@ -54,7 +54,7 @@ public class MapElitesBiEvolver<G, S, Q, O> extends AbstractBiEvolver<MEPopulati
   public MapElitesBiEvolver(
       Function<? super G, ? extends S> solutionMapper,
       Factory<? extends G> genotypeFactory,
-      Predicate<? super MEPopulationState<G, S, Q, QualityBasedBiProblem<S, O, Q>>> stopCondition,
+      Predicate<? super MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedBiProblem<S, O, Q>>> stopCondition,
       Mutation<G> mutation,
       int populationSize,
       List<Function<Individual<G, S, Q>, Number>> descriptors,
@@ -83,7 +83,7 @@ public class MapElitesBiEvolver<G, S, Q, O> extends AbstractBiEvolver<MEPopulati
   }
 
   @Override
-  public MEPopulationState<G, S, Q, QualityBasedBiProblem<S, O, Q>> init(
+  public MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedBiProblem<S, O, Q>> init(
       QualityBasedBiProblem<S, O, Q> problem,
       RandomGenerator random,
       Executor executor
@@ -100,11 +100,12 @@ public class MapElitesBiEvolver<G, S, Q, O> extends AbstractBiEvolver<MEPopulati
           )
       );
     }
-    MEPopulationState<G, S, Q, QualityBasedBiProblem<S, O, Q>> newState = MEPopulationState.empty(
-        problem,
-        stopCondition(),
-        archive
-    );
+    MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedBiProblem<S, O, Q>> newState = MEPopulationState
+        .empty(
+            problem,
+            stopCondition(),
+            archive
+        );
     // create new genotypes and split in two list of opponents
     AtomicLong counter = new AtomicLong(0);
     Collection<? extends G> genotypes = genotypeFactory.build(populationSize, random);
@@ -185,10 +186,10 @@ public class MapElitesBiEvolver<G, S, Q, O> extends AbstractBiEvolver<MEPopulati
   }
 
   @Override
-  public MEPopulationState<G, S, Q, QualityBasedBiProblem<S, O, Q>> update(
+  public MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedBiProblem<S, O, Q>> update(
       RandomGenerator random,
       Executor executor,
-      MEPopulationState<G, S, Q, QualityBasedBiProblem<S, O, Q>> state
+      MEPopulationState<G, S, Q, MEIndividual<G, S, Q>, QualityBasedBiProblem<S, O, Q>> state
   ) throws SolverException {
     // build offspring with empty quality
     Collection<MEIndividual<G, S, Q>> individuals = new ArrayList<>(
