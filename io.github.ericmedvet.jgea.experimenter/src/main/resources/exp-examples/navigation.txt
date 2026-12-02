@@ -33,8 +33,8 @@ $arenaS = ds.arena.prepared(
 )
 
 ea.experiment(
-  runs = (randomGenerator = (seed = [1:1:1]) * [m.defaultRG()])
-  * (solver = (stop = ea.sc.nOfQualityEvaluations(n = 5000))
+  runs = (randomGenerator = (seed = [1:1:5]) * [m.defaultRG()])
+  * (solver = (stop = ea.sc.nOfQualityEvaluations(n = 10000))
   * (representation = [ea.representation.doubleString()])
   * (mapper = [
     ea.mapper.dsToParametrized(name = "mlp"; parametrized = ds.num.mlp(innerLayers = [8]))
@@ -45,6 +45,11 @@ ea.experiment(
       name = ''te-{archive.name}+{mapper.name}'';
       descriptor = $mDesc;
       archive = ea.s.me.a.voronoi(range1 = $descRangeX; range2 = $descRangeY; nOfPoints = $nOfPoints)
+    );
+    ea.s.traceElites(
+      name = ''te-{archive.name}+{mapper.name}'';
+      descriptor = $mDesc;
+      archive = ea.s.me.a.grid2d(range1 = $descRangeX; range2 = $descRangeY; nOfBins1 = $nOfBins; nOfBins2 = $nOfBins)
     );
     ea.s.mapElites(
       name = ''me-{archive.name}+{mapper.name}'';
@@ -76,7 +81,7 @@ ea.experiment(
       eFunctions = [
         f.composition(of = ea.f.quality(of = ea.f.best()); then = $qFunction);
         f.size(of = ea.f.genotype(of = ea.f.best()); format = "%3d");
-        ds.e.n.trajectory(of = ea.f.behavior(of = ea.f.quality(of = ea.f.best())); nOfPoints = 20)
+        f.timestamp()
       ];
       onlyLast = true
     );
@@ -85,6 +90,15 @@ ea.experiment(
     ea.l.savePlotForExp(
       path = $basePath + "best-fitness.svg";
       plot = ea.plot.multi.quality(q = $qFunction);
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      type = svg
+    );
+
+    % ========= BOX PLOTS
+    ea.l.savePlotForExp(
+      path = $basePath + "final-best-fitness.svg";
+      plot = ea.plot.multi.qualityBoxplot(q = $qFunction);
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
       type = svg
     );
 
