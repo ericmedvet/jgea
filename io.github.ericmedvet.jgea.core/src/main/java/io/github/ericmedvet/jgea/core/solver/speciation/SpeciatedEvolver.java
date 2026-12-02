@@ -85,13 +85,13 @@ public class SpeciatedEvolver<G, S, Q> extends AbstractPopulationBasedIterativeS
         stopCondition()
     );
     AtomicLong counter = new AtomicLong(0);
-    Collection<Individual<G, S, Q>> newIndividuals = parallelCall(
+    Collection<Individual<G, S, Q>> newIndividuals = Misc.parallelCall(
         mapTasks(
             genotypeFactory.build(populationSize, random)
                 .stream()
-                .map(g -> new ChildGenotype<G>(counter.getAndIncrement(), g, List.of()))
+                .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                 .toList(),
-            (cg, s, r) -> Individual.from(cg, solutionMapper, s.problem().qualityFunction(), s.nOfIterations()),
+            (cg, s, _) -> Individual.from(cg, solutionMapper, s.problem().qualityFunction(), s.nOfIterations()),
             newState,
             random
         ),
@@ -194,9 +194,9 @@ public class SpeciatedEvolver<G, S, Q> extends AbstractPopulationBasedIterativeS
     // map new genotypes
     Collection<Individual<G, S, Q>> newIndividuals = mapAll(
         offspringChildGenotypes,
-        (cg, s, r) -> Individual.from(cg, solutionMapper, s.problem().qualityFunction(), s.nOfIterations()),
+        (cg, s, _) -> Individual.from(cg, solutionMapper, s.problem().qualityFunction(), s.nOfIterations()),
         elites,
-        (i, s, r) -> i.updatedWithQuality(s),
+        (i, s, _) -> i.updatedWithQuality(s),
         state,
         random,
         executor

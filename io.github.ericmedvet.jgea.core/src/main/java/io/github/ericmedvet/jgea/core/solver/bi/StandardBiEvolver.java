@@ -173,7 +173,7 @@ public class StandardBiEvolver<G, S, Q, O> extends AbstractBiEvolver<POCPopulati
       }
     }
     // execute matches
-    Collection<MatchOutcome<Q>> matchesOutcomes = parallelCall(
+    Collection<MatchOutcome<Q>> matchesOutcomes = Misc.parallelCall(
         matches.values().stream().map(matchPair -> (Callable<MatchOutcome<Q>>) () -> {
           Individual<G, S, Q> i1 = matchPair.first();
           Individual<G, S, Q> i2 = matchPair.second();
@@ -252,7 +252,7 @@ public class StandardBiEvolver<G, S, Q, O> extends AbstractBiEvolver<POCPopulati
       }
     }
     // execute matches
-    Collection<MatchOutcome<Q>> matchesOutcomes = parallelCall(
+    Collection<MatchOutcome<Q>> matchesOutcomes = Misc.parallelCall(
         matches.values().stream().map(matchPair -> (Callable<MatchOutcome<Q>>) () -> {
           Individual<G, S, Q> i1 = matchPair.first();
           Individual<G, S, Q> i2 = matchPair.second();

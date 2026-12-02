@@ -19,6 +19,8 @@
  */
 package io.github.ericmedvet.jgea.core.solver.mapelites;
 
+import static io.github.ericmedvet.jgea.core.util.Misc.parallelCall;
+
 import io.github.ericmedvet.jgea.core.Factory;
 import io.github.ericmedvet.jgea.core.distance.LNorm;
 import io.github.ericmedvet.jgea.core.operator.Mutation;
@@ -299,7 +301,7 @@ public class CoMapElites<G1, G2, S1, S2, S, Q> extends AbstractPopulationBasedIt
         .toList();
     List<ChildGenotype<G2>> childGenotypes2 = genotypeFactory2.build(populationSize, random)
         .stream()
-        .map(g -> new ChildGenotype<G2>(counter.getAndIncrement(), g, List.of()))
+        .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
         .toList();
     Collection<CoMEIndividual<G1, G2, S1, S2, S, Q>> coMEIndividuals = parallelCall(
         IntStream.range(0, populationSize)
@@ -356,7 +358,7 @@ public class CoMapElites<G1, G2, S1, S2, S, Q> extends AbstractPopulationBasedIt
     Collection<Pair<CoMEPartialIndividual<G1, S1, G1, G2, S1, S2, S, Q>, List<CoMEIndividual<G1, G2, S1, S2, S, Q>>>> reproduction1 = parallelCall(
         IntStream.range(0, nOfOffspring / 2)
             .mapToObj(
-                i -> reproduceCallable(
+                _ -> reproduceCallable(
                     state.archive1(),
                     state.archive2(),
                     mutation1,
@@ -381,7 +383,7 @@ public class CoMapElites<G1, G2, S1, S2, S, Q> extends AbstractPopulationBasedIt
     Collection<Pair<CoMEPartialIndividual<G2, S2, G2, G1, S2, S1, S, Q>, List<CoMEIndividual<G2, G1, S2, S1, S, Q>>>> reproduction2 = parallelCall(
         IntStream.range(0, nOfOffspring / 2)
             .mapToObj(
-                i -> reproduceCallable(
+                _ -> reproduceCallable(
                     state.archive2(),
                     state.archive1(),
                     mutation2,

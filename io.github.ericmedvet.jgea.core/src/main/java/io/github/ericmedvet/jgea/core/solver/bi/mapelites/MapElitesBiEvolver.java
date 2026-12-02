@@ -160,11 +160,11 @@ public class MapElitesBiEvolver<G, S, Q, O> extends AbstractBiEvolver<MEPopulati
         return new MatchOutcome<>(i1.id(), i2.id(), firstQuality, secondQuality);
       });
     }
-    Collection<MatchOutcome<Q>> matchesOutcomes = parallelCall(callables, executor);
+    Collection<MatchOutcome<Q>> matchesOutcomes = Misc.parallelCall(callables, executor);
     Map<Long, List<Q>> idsFitnessMap = new HashMap<>();
     matchesOutcomes.forEach(fo -> {
-      idsFitnessMap.computeIfAbsent(fo.id1(), k -> new ArrayList<>()).add(fo.f1());
-      idsFitnessMap.computeIfAbsent(fo.id2(), k -> new ArrayList<>()).add(fo.f2());
+      idsFitnessMap.computeIfAbsent(fo.id1(), _ -> new ArrayList<>()).add(fo.f1());
+      idsFitnessMap.computeIfAbsent(fo.id2(), _ -> new ArrayList<>()).add(fo.f2());
     });
     Collection<MEIndividual<G, S, Q>> updatedIndividuals = individuals.stream()
         .map(
@@ -254,11 +254,11 @@ public class MapElitesBiEvolver<G, S, Q, O> extends AbstractBiEvolver<MEPopulati
         return new MatchOutcome<>(i1.id(), i2.id(), firstQuality, secondQuality);
       });
     }
-    Collection<MatchOutcome<Q>> matchesOutcomes = parallelCall(callables, executor);
+    Collection<MatchOutcome<Q>> matchesOutcomes = Misc.parallelCall(callables, executor);
     Map<Long, List<Q>> idsFitnessMap = new HashMap<>();
     matchesOutcomes.forEach(fo -> {
-      idsFitnessMap.computeIfAbsent(fo.id1(), k -> new ArrayList<>()).add(fo.f1());
-      idsFitnessMap.computeIfAbsent(fo.id2(), k -> new ArrayList<>()).add(fo.f2());
+      idsFitnessMap.computeIfAbsent(fo.id1(), _ -> new ArrayList<>()).add(fo.f1());
+      idsFitnessMap.computeIfAbsent(fo.id2(), _ -> new ArrayList<>()).add(fo.f2());
     });
     Collection<MEIndividual<G, S, Q>> updatedIndividuals = individuals.stream()
         .map(

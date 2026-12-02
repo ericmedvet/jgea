@@ -141,10 +141,10 @@ public abstract class AbstractStandardEvolver<T extends POCPopulationState<I, G,
     AtomicLong counter = new AtomicLong(0);
     List<? extends G> genotypes;
     if (genotypeFactory instanceof IndependentFactory<? extends G> independentGenotypeFactory) {
-      genotypes = parallelCall(
+      genotypes = Misc.parallelCall(
           IntStream.range(0, populationSize)
               .mapToObj(
-                  i -> (Callable<? extends G>) (() -> independentGenotypeFactory.build(random))
+                  _ -> (Callable<? extends G>) (() -> independentGenotypeFactory.build(random))
               )
               .toList(),
           executor
@@ -154,10 +154,10 @@ public abstract class AbstractStandardEvolver<T extends POCPopulationState<I, G,
     }
     return update(
         newState,
-        parallelCall(
+        Misc.parallelCall(
             mapTasks(
                 genotypes.stream()
-                    .map(g -> new ChildGenotype<G>(counter.getAndIncrement(), g, List.of()))
+                    .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                     .toList(),
                 this::mapChildGenotype,
                 newState,

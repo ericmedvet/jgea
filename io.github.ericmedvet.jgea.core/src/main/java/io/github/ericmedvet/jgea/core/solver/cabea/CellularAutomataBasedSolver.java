@@ -104,12 +104,12 @@ public class CellularAutomataBasedSolver<G, S, Q> extends AbstractPopulationBase
     List<Grid.Key> freeCells = substrate.keys().stream().filter(substrate::get).toList();
     AtomicLong counter = new AtomicLong(0);
     List<? extends G> genotypes = genotypeFactory.build(freeCells.size(), random);
-    List<Individual<G, S, Q>> newIndividuals = parallelCall(
+    List<Individual<G, S, Q>> newIndividuals = Misc.parallelCall(
         mapTasks(
             genotypes.stream()
-                .map(g -> new ChildGenotype<G>(counter.getAndIncrement(), g, List.of()))
+                .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                 .toList(),
-            (cg, s, r) -> Individual.from(cg, solutionMapper, s.problem().qualityFunction(), s.nOfIterations()),
+            (cg, s, _) -> Individual.from(cg, solutionMapper, s.problem().qualityFunction(), s.nOfIterations()),
             newState,
             random
         ),
@@ -139,7 +139,7 @@ public class CellularAutomataBasedSolver<G, S, Q> extends AbstractPopulationBase
         .map(e -> processCell(e, partialComparator, state, new Random(random.nextLong()), counter))
         // this new random is needed for determinism, because process is done concurrently
         .toList();
-    Collection<CellProcessOutcome<Individual<G, S, Q>>> newEntries = parallelCall(callables, executor);
+    Collection<CellProcessOutcome<Individual<G, S, Q>>> newEntries = Misc.parallelCall(callables, executor);
     Grid<Individual<G, S, Q>> newGrid = new ArrayGrid<>(substrate.w(), substrate.h());
     newEntries.forEach(e -> newGrid.set(e.entry.key(), e.entry().value()));
     int updatedCells = (int) newEntries.stream().filter(cpo -> cpo.updated).count();

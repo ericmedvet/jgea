@@ -25,6 +25,7 @@ import io.github.ericmedvet.jgea.core.Factory;
 import io.github.ericmedvet.jgea.core.problem.TotalOrderQualityBasedProblem;
 import io.github.ericmedvet.jgea.core.solver.AbstractPopulationBasedIterativeSolver;
 import io.github.ericmedvet.jgea.core.solver.SolverException;
+import io.github.ericmedvet.jgea.core.util.Misc;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -79,7 +80,7 @@ public class ParticleSwarmOptimization<S, Q> extends AbstractPopulationBasedIter
         .mapToDouble(v -> v)
         .max()
         .orElseThrow();
-    Collection<PSOIndividual<S, Q>> individuals = parallelCall(
+    Collection<PSOIndividual<S, Q>> individuals = Misc.parallelCall(
         positions.stream()
             .map(p -> {
               RandomGenerator localRandomGenerator = new Random(random.nextLong());
@@ -124,7 +125,7 @@ public class ParticleSwarmOptimization<S, Q> extends AbstractPopulationBasedIter
     PSOIndividual<S, Q> knownBest = state.knownBest();
     List<Double> globalBestPosition = knownBest.position();
     AtomicLong counter = new AtomicLong(state.nOfBirths());
-    Collection<PSOIndividual<S, Q>> individuals = parallelCall(
+    Collection<PSOIndividual<S, Q>> individuals = Misc.parallelCall(
         state.listPopulation()
             .stream()
             .map(i -> {

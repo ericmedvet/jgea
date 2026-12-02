@@ -24,16 +24,13 @@ import io.github.ericmedvet.jgea.core.Factory;
 import io.github.ericmedvet.jgea.core.order.PartialComparator;
 import io.github.ericmedvet.jgea.core.problem.QualityBasedProblem;
 import io.github.ericmedvet.jgea.core.problem.TotalOrderQualityBasedProblem;
+import io.github.ericmedvet.jgea.core.util.Misc;
 import io.github.ericmedvet.jnb.datastructure.TriFunction;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
-import java.util.concurrent.Future;
-import java.util.concurrent.FutureTask;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
@@ -78,23 +75,6 @@ public abstract class AbstractPopulationBasedIterativeSolver<T extends POCPopula
         .toList();
   }
 
-  protected static <T> Collection<T> parallelCall(
-      Collection<Callable<T>> callables,
-      Executor executor
-  ) throws SolverException {
-    try {
-      List<FutureTask<T>> futures = callables.stream().map(FutureTask::new).toList();
-      futures.forEach(executor::execute);
-      List<T> ts = new ArrayList<>(futures.size());
-      for (Future<T> future : futures) {
-        ts.add(future.get());
-      }
-      return ts;
-    } catch (ExecutionException | InterruptedException e) {
-      throw new SolverException(e);
-    }
-  }
-
   protected static <T extends POCPopulationState<I, G, S, Q, P>, P extends QualityBasedProblem<S, Q>, I extends Individual<G, S, Q>, G, S, Q> Collection<Callable<I>> remapTasks(
       Collection<I> individuals,
       TriFunction<I, T, RandomGenerator, I> mapper,
@@ -127,12 +107,12 @@ public abstract class AbstractPopulationBasedIterativeSolver<T extends POCPopula
   ) throws SolverException {
     if (!remap) {
       return Stream.concat(
-          parallelCall(mapTasks(childGenotypes, mapper, state, random), executor).stream(),
+          Misc.parallelCall(mapTasks(childGenotypes, mapper, state, random), executor).stream(),
           individuals.stream()
       )
           .toList();
     }
-    return parallelCall(
+    return Misc.parallelCall(
         Stream.concat(
             mapTasks(childGenotypes, mapper, state, random).stream(),
             remapTasks(individuals, remapper, state, random).stream()

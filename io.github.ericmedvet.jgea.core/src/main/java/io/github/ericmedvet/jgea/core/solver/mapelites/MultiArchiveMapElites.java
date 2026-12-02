@@ -96,13 +96,13 @@ public class MultiArchiveMapElites<G, S, Q> extends AbstractPopulationBasedItera
         archives
     );
     AtomicLong counter = new AtomicLong(0);
-    Collection<Individual<G, S, Q>> newIndividuals = parallelCall(
+    Collection<Individual<G, S, Q>> newIndividuals = Misc.parallelCall(
         mapTasks(
             genotypeFactory.build(populationSize, random)
                 .stream()
-                .map(g -> new ChildGenotype<G>(counter.getAndIncrement(), g, List.of()))
+                .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                 .toList(),
-            (cg, s, r) -> Individual.from(
+            (cg, s, _) -> Individual.from(
                 cg,
                 solutionMapper,
                 s.problem().qualityFunction(),
@@ -145,7 +145,7 @@ public class MultiArchiveMapElites<G, S, Q> extends AbstractPopulationBasedItera
         .toList();
     // build new genotypes
     AtomicLong counter = new AtomicLong(state.nOfBirths());
-    Collection<Individual<G, S, Q>> newIndividuals = parallelCall(
+    Collection<Individual<G, S, Q>> newIndividuals = Misc.parallelCall(
         mapTasks(
             IntStream.range(0, populationSize)
                 .mapToObj(
@@ -162,7 +162,7 @@ public class MultiArchiveMapElites<G, S, Q> extends AbstractPopulationBasedItera
                     )
                 )
                 .toList(),
-            (cg, s, r) -> Individual.from(
+            (cg, s, _) -> Individual.from(
                 cg,
                 solutionMapper,
                 s.problem().qualityFunction(),

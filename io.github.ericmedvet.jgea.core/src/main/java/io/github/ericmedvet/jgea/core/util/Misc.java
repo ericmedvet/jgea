@@ -20,6 +20,7 @@
 
 package io.github.ericmedvet.jgea.core.util;
 
+import io.github.ericmedvet.jgea.core.solver.SolverException;
 import io.github.ericmedvet.jnb.datastructure.Utils;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,6 +31,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.SequencedMap;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 import java.util.function.Function;
 import java.util.logging.Logger;
 import java.util.random.RandomGenerator;
@@ -227,6 +233,23 @@ public class Misc {
 
   public static <T> Set<T> union(Set<T> set1, Set<T> set2) {
     return Stream.of(set1, set2).flatMap(Set::stream).collect(Collectors.toSet());
+  }
+
+  public static <T> Collection<T> parallelCall(
+      Collection<Callable<T>> callables,
+      Executor executor
+  ) throws SolverException {
+    try {
+      List<FutureTask<T>> futures = callables.stream().map(FutureTask::new).toList();
+      futures.forEach(executor::execute);
+      List<T> ts = new ArrayList<>(futures.size());
+      for (Future<T> future : futures) {
+        ts.add(future.get());
+      }
+      return ts;
+    } catch (ExecutionException | InterruptedException e) {
+      throw new SolverException(e);
+    }
   }
 
 }

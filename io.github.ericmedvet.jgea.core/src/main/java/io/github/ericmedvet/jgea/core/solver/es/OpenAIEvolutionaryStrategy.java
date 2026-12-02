@@ -28,6 +28,7 @@ import io.github.ericmedvet.jgea.core.representation.sequence.FixedLengthListFac
 import io.github.ericmedvet.jgea.core.solver.AbstractPopulationBasedIterativeSolver;
 import io.github.ericmedvet.jgea.core.solver.Individual;
 import io.github.ericmedvet.jgea.core.solver.SolverException;
+import io.github.ericmedvet.jgea.core.util.Misc;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -87,13 +88,13 @@ public class OpenAIEvolutionaryStrategy<S, Q> extends AbstractPopulationBasedIte
         unboxed(genotypeFactory.build(1, random).getFirst())
     );
     AtomicLong counter = new AtomicLong(0);
-    Collection<Individual<List<Double>, S, Q>> newIndividuals = parallelCall(
+    Collection<Individual<List<Double>, S, Q>> newIndividuals = Misc.parallelCall(
         mapTasks(
             genotypeFactory.build(2 * batchSize, random)
                 .stream()
-                .map(g -> new ChildGenotype<List<Double>>(counter.getAndIncrement(), g, List.of()))
+                .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                 .toList(),
-            (cg, s, r) -> Individual.from(
+            (cg, s, _) -> Individual.from(
                 cg,
                 solutionMapper,
                 s.problem().qualityFunction(),
@@ -131,7 +132,7 @@ public class OpenAIEvolutionaryStrategy<S, Q> extends AbstractPopulationBasedIte
         .toList();
     AtomicLong counter = new AtomicLong(state.nOfBirths());
     List<Long> parentIds = state.listPopulation().stream().map(Individual::id).toList();
-    List<Individual<List<Double>, S, Q>> newIndividuals = parallelCall(
+    List<Individual<List<Double>, S, Q>> newIndividuals = Misc.parallelCall(
         mapTasks(
             Stream.of(plusGenotypes, minusGenotypes)
                 .flatMap(List::stream)

@@ -27,6 +27,7 @@ import io.github.ericmedvet.jgea.core.problem.TotalOrderQualityBasedProblem;
 import io.github.ericmedvet.jgea.core.solver.AbstractPopulationBasedIterativeSolver;
 import io.github.ericmedvet.jgea.core.solver.Individual;
 import io.github.ericmedvet.jgea.core.solver.SolverException;
+import io.github.ericmedvet.jgea.core.util.Misc;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -150,10 +151,10 @@ public class CMAEvolutionaryStrategy<S, Q> extends AbstractPopulationBasedIterat
     );
     AtomicLong counter = new AtomicLong(0);
     List<? extends List<Double>> genotypes = genotypeFactory.build(populationSize, random);
-    Collection<CMAESIndividual<S, Q>> newIndividuals = parallelCall(
+    Collection<CMAESIndividual<S, Q>> newIndividuals = Misc.parallelCall(
         mapTasks(
             genotypes.stream()
-                .map(g -> new ChildGenotype<List<Double>>(counter.getAndIncrement(), g, List.of()))
+                .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                 .toList(),
             this::buildNewIndividual,
             newState,
@@ -186,10 +187,12 @@ public class CMAEvolutionaryStrategy<S, Q> extends AbstractPopulationBasedIterat
     List<Long> parentIds = bestMuIndividuals.stream().map(Individual::id).toList();
     List<Double> emptyGenotype = List.of();
     AtomicLong counter = new AtomicLong(state.nOfBirths());
-    Collection<CMAESIndividual<S, Q>> newIndividuals = parallelCall(
+    Collection<CMAESIndividual<S, Q>> newIndividuals = Misc.parallelCall(
         mapTasks(
             IntStream.range(0, populationSize)
-                .mapToObj(i -> new ChildGenotype<>(counter.getAndIncrement(), emptyGenotype, parentIds))
+                .mapToObj(
+                    _ -> new ChildGenotype<>(counter.getAndIncrement(), emptyGenotype, parentIds)
+                )
                 .toList(),
             this::buildNewIndividual,
             state,

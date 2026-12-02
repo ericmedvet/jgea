@@ -28,6 +28,7 @@ import io.github.ericmedvet.jgea.core.solver.AbstractPopulationBasedIterativeSol
 import io.github.ericmedvet.jgea.core.solver.Individual;
 import io.github.ericmedvet.jgea.core.solver.ListPopulationState;
 import io.github.ericmedvet.jgea.core.solver.SolverException;
+import io.github.ericmedvet.jgea.core.util.Misc;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -73,12 +74,12 @@ public class SimpleEvolutionaryStrategy<S, Q> extends AbstractPopulationBasedIte
         .empty(problem, stopCondition());
     AtomicLong counter = new AtomicLong(0);
     List<? extends List<Double>> genotypes = genotypeFactory.build(populationSize, random);
-    Collection<Individual<List<Double>, S, Q>> newIndividuals = parallelCall(
+    Collection<Individual<List<Double>, S, Q>> newIndividuals = Misc.parallelCall(
         mapTasks(
             genotypes.stream()
-                .map(g -> new ChildGenotype<List<Double>>(counter.getAndIncrement(), g, List.of()))
+                .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                 .toList(),
-            (cg, s, r) -> Individual.from(cg, solutionMapper, problem.qualityFunction(), s.nOfIterations()),
+            (cg, s, _) -> Individual.from(cg, solutionMapper, problem.qualityFunction(), s.nOfIterations()),
             newState,
             random
         ),
@@ -118,9 +119,9 @@ public class SimpleEvolutionaryStrategy<S, Q> extends AbstractPopulationBasedIte
     L.fine(String.format("%d offspring genotypes built", nOfNewBirths));
     Collection<Individual<List<Double>, S, Q>> newPopulation = mapAll(
         offspringChildGenotypes,
-        (cg, s, r) -> Individual.from(cg, solutionMapper, state.problem().qualityFunction(), state.nOfIterations()),
+        (cg, _, _) -> Individual.from(cg, solutionMapper, state.problem().qualityFunction(), state.nOfIterations()),
         elites,
-        (i, s, r) -> i.updatedWithQuality(state),
+        (i, _, _) -> i.updatedWithQuality(state),
         state,
         random,
         executor
