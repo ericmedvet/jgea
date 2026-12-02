@@ -88,7 +88,7 @@ public class MapElites<G, S, Q> extends AbstractPopulationBasedIterativeSolver<M
     );
     AtomicLong counter = new AtomicLong(0);
     Collection<MEIndividual<G, S, Q>> newIndividuals = Misc.parallelCall(
-        mapTasks(
+        Misc.triMapTasks(
             genotypeFactory.build(populationSize, random)
                 .stream()
                 .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
@@ -129,7 +129,7 @@ public class MapElites<G, S, Q> extends AbstractPopulationBasedIterativeSolver<M
     // build new genotypes
     AtomicLong counter = new AtomicLong(state.nOfBirths());
     Collection<MEIndividual<G, S, Q>> newIndividuals = Misc.parallelCall(
-        mapTasks(
+        Misc.triMapTasks(
             IntStream.range(0, populationSize)
                 .mapToObj(j -> Misc.pickRandomly(individuals, random))
                 .map(

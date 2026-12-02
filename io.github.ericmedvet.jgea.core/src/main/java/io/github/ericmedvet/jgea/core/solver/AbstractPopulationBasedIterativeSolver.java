@@ -29,7 +29,6 @@ import io.github.ericmedvet.jnb.datastructure.TriFunction;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.Callable;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -64,28 +63,6 @@ public abstract class AbstractPopulationBasedIterativeSolver<T extends POCPopula
     return (i1, i2) -> problem.totalOrderComparator().compare(i1.quality(), i2.quality());
   }
 
-  protected static <T extends POCPopulationState<I, G, S, Q, P>, P extends QualityBasedProblem<S, Q>, I extends Individual<G, S, Q>, G, S, Q> Collection<Callable<I>> mapTasks(
-      Collection<ChildGenotype<G>> childGenotypes,
-      TriFunction<ChildGenotype<G>, T, RandomGenerator, I> mapper,
-      T state,
-      RandomGenerator random
-  ) {
-    return childGenotypes.stream()
-        .map(tmg -> (Callable<I>) () -> mapper.apply(tmg, state, random))
-        .toList();
-  }
-
-  protected static <T extends POCPopulationState<I, G, S, Q, P>, P extends QualityBasedProblem<S, Q>, I extends Individual<G, S, Q>, G, S, Q> Collection<Callable<I>> remapTasks(
-      Collection<I> individuals,
-      TriFunction<I, T, RandomGenerator, I> mapper,
-      T state,
-      RandomGenerator random
-  ) {
-    return individuals.stream()
-        .map(i -> (Callable<I>) () -> mapper.apply(i, state, random))
-        .toList();
-  }
-
   @Override
   public Collection<S> extractSolutions(
       P problem,
@@ -107,15 +84,15 @@ public abstract class AbstractPopulationBasedIterativeSolver<T extends POCPopula
   ) throws SolverException {
     if (!remap) {
       return Stream.concat(
-          Misc.parallelCall(mapTasks(childGenotypes, mapper, state, random), executor).stream(),
+          Misc.parallelCall(Misc.triMapTasks(childGenotypes, mapper, state, random), executor).stream(),
           individuals.stream()
       )
           .toList();
     }
     return Misc.parallelCall(
         Stream.concat(
-            mapTasks(childGenotypes, mapper, state, random).stream(),
-            remapTasks(individuals, remapper, state, random).stream()
+            Misc.triMapTasks(childGenotypes, mapper, state, random).stream(),
+            Misc.triMapTasks(individuals, remapper, state, random).stream()
         )
             .toList(),
         executor

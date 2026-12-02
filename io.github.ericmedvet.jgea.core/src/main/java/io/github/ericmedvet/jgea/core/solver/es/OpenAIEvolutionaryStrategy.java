@@ -89,7 +89,7 @@ public class OpenAIEvolutionaryStrategy<S, Q> extends AbstractPopulationBasedIte
     );
     AtomicLong counter = new AtomicLong(0);
     Collection<Individual<List<Double>, S, Q>> newIndividuals = Misc.parallelCall(
-        mapTasks(
+        Misc.triMapTasks(
             genotypeFactory.build(2 * batchSize, random)
                 .stream()
                 .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
@@ -133,14 +133,14 @@ public class OpenAIEvolutionaryStrategy<S, Q> extends AbstractPopulationBasedIte
     AtomicLong counter = new AtomicLong(state.nOfBirths());
     List<Long> parentIds = state.listPopulation().stream().map(Individual::id).toList();
     List<Individual<List<Double>, S, Q>> newIndividuals = Misc.parallelCall(
-        mapTasks(
+        Misc.triMapTasks(
             Stream.of(plusGenotypes, minusGenotypes)
                 .flatMap(List::stream)
                 .toList()
                 .stream()
                 .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, parentIds))
                 .toList(),
-            (cg, s, r) -> Individual.from(
+            (cg, s, _) -> Individual.<List<Double>, S, Q>from(
                 cg,
                 solutionMapper,
                 s.problem().qualityFunction(),

@@ -182,7 +182,7 @@ public class NsgaII<G, S, Q> extends AbstractPopulationBasedIterativeSolver<POCP
     AtomicLong counter = new AtomicLong(0);
     List<? extends G> genotypes = genotypeFactory.build(populationSize, random);
     Collection<Individual<G, S, Q>> individuals = Misc.parallelCall(
-        mapTasks(
+        Misc.triMapTasks(
             genotypes.stream()
                 .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                 .toList(),

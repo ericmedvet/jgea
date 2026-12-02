@@ -75,7 +75,7 @@ public class SimpleEvolutionaryStrategy<S, Q> extends AbstractPopulationBasedIte
     AtomicLong counter = new AtomicLong(0);
     List<? extends List<Double>> genotypes = genotypeFactory.build(populationSize, random);
     Collection<Individual<List<Double>, S, Q>> newIndividuals = Misc.parallelCall(
-        mapTasks(
+        Misc.triMapTasks(
             genotypes.stream()
                 .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                 .toList(),

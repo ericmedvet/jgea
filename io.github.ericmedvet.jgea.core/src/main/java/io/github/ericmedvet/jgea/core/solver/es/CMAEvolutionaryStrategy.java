@@ -152,7 +152,7 @@ public class CMAEvolutionaryStrategy<S, Q> extends AbstractPopulationBasedIterat
     AtomicLong counter = new AtomicLong(0);
     List<? extends List<Double>> genotypes = genotypeFactory.build(populationSize, random);
     Collection<CMAESIndividual<S, Q>> newIndividuals = Misc.parallelCall(
-        mapTasks(
+        Misc.triMapTasks(
             genotypes.stream()
                 .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                 .toList(),
@@ -188,7 +188,7 @@ public class CMAEvolutionaryStrategy<S, Q> extends AbstractPopulationBasedIterat
     List<Double> emptyGenotype = List.of();
     AtomicLong counter = new AtomicLong(state.nOfBirths());
     Collection<CMAESIndividual<S, Q>> newIndividuals = Misc.parallelCall(
-        mapTasks(
+        Misc.triMapTasks(
             IntStream.range(0, populationSize)
                 .mapToObj(
                     _ -> new ChildGenotype<>(counter.getAndIncrement(), emptyGenotype, parentIds)

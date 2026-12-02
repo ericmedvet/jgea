@@ -155,7 +155,7 @@ public abstract class AbstractStandardEvolver<T extends POCPopulationState<I, G,
     return update(
         newState,
         Misc.parallelCall(
-            mapTasks(
+            Misc.triMapTasks(
                 genotypes.stream()
                     .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                     .toList(),

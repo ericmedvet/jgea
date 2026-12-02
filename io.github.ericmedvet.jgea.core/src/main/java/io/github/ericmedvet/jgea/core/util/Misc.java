@@ -21,6 +21,7 @@
 package io.github.ericmedvet.jgea.core.util;
 
 import io.github.ericmedvet.jgea.core.solver.SolverException;
+import io.github.ericmedvet.jnb.datastructure.TriFunction;
 import io.github.ericmedvet.jnb.datastructure.Utils;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -48,29 +49,6 @@ public class Misc {
   private static final Logger L = Logger.getLogger(Misc.class.getName());
 
   private Misc() {
-  }
-
-  public static <T> T pickRandomly(Collection<T> ts, RandomGenerator random) {
-    if (ts.isEmpty()) {
-      throw new IllegalArgumentException("Empty collection");
-    }
-    if (ts instanceof List<T> list) {
-      return list.get(random.nextInt(ts.size()));
-    }
-    int chosenI = random.nextInt(ts.size());
-    int i = 0;
-    for (T t : ts) {
-      if (i == chosenI) {
-        return t;
-      }
-      i = i + 1;
-    }
-    throw new IllegalArgumentException(
-        "Unexpectedly unable to pick a random element (chosen index=%d, size=%d)".formatted(
-            chosenI,
-            ts.size()
-        )
-    );
   }
 
   private static double area(Point a, Point b, Point c) {
@@ -170,10 +148,50 @@ public class Misc {
         );
   }
 
+  public static <T> Collection<T> parallelCall(
+      Collection<Callable<T>> callables,
+      Executor executor
+  ) throws SolverException {
+    try {
+      List<FutureTask<T>> futures = callables.stream().map(FutureTask::new).toList();
+      futures.forEach(executor::execute);
+      List<T> ts = new ArrayList<>(futures.size());
+      for (Future<T> future : futures) {
+        ts.add(future.get());
+      }
+      return ts;
+    } catch (ExecutionException | InterruptedException e) {
+      throw new SolverException(e);
+    }
+  }
+
   public static <K> K percentile(Collection<K> ks, Comparator<? super K> comparator, double p) {
     List<K> collection = ks.stream().sorted(comparator).toList();
     int i = (int) Math.clamp(((double) collection.size()) * p, 0, collection.size() - 1);
     return collection.get(i);
+  }
+
+  public static <T> T pickRandomly(Collection<T> ts, RandomGenerator random) {
+    if (ts.isEmpty()) {
+      throw new IllegalArgumentException("Empty collection");
+    }
+    if (ts instanceof List<T> list) {
+      return list.get(random.nextInt(ts.size()));
+    }
+    int chosenI = random.nextInt(ts.size());
+    int i = 0;
+    for (T t : ts) {
+      if (i == chosenI) {
+        return t;
+      }
+      i = i + 1;
+    }
+    throw new IllegalArgumentException(
+        "Unexpectedly unable to pick a random element (chosen index=%d, size=%d)".formatted(
+            chosenI,
+            ts.size()
+        )
+    );
   }
 
   public static <T> T pickRandomly(Map<T, Double> options, RandomGenerator random) {
@@ -188,14 +206,14 @@ public class Misc {
     return first(options.keySet());
   }
 
-  public static <K, V, U> Map<K, U> transformValues(
-      Map<K, V> map,
+  public static <K, V, U> SequencedMap<K, U> sequencedTransformValues(
+      SequencedMap<K, V> map,
       Function<? super V, ? extends U> transformer
   ) {
     return map.entrySet()
         .stream()
         .collect(
-            Collectors.toMap(
+            Utils.toSequencedMap(
                 Map.Entry::getKey,
                 e -> transformer.apply(e.getValue())
             )
@@ -213,43 +231,37 @@ public class Misc {
     return shuffledIndexes.stream().map(list::get).toList();
   }
 
-  private record Point(double x, double y) {
-
-  }
-
-  public static <K, V, U> SequencedMap<K, U> sequencedTransformValues(
-      SequencedMap<K, V> map,
+  public static <K, V, U> Map<K, U> transformValues(
+      Map<K, V> map,
       Function<? super V, ? extends U> transformer
   ) {
     return map.entrySet()
         .stream()
         .collect(
-            Utils.toSequencedMap(
+            Collectors.toMap(
                 Map.Entry::getKey,
                 e -> transformer.apply(e.getValue())
             )
         );
   }
 
+  public static <A, B, C, D> Collection<Callable<D>> triMapTasks(
+      Collection<A> as,
+      TriFunction<A, B, C, D> mapper,
+      B b,
+      C c
+  ) {
+    return as.stream()
+        .map(a -> (Callable<D>) () -> mapper.apply(a, b, c))
+        .toList();
+  }
+
   public static <T> Set<T> union(Set<T> set1, Set<T> set2) {
     return Stream.of(set1, set2).flatMap(Set::stream).collect(Collectors.toSet());
   }
 
-  public static <T> Collection<T> parallelCall(
-      Collection<Callable<T>> callables,
-      Executor executor
-  ) throws SolverException {
-    try {
-      List<FutureTask<T>> futures = callables.stream().map(FutureTask::new).toList();
-      futures.forEach(executor::execute);
-      List<T> ts = new ArrayList<>(futures.size());
-      for (Future<T> future : futures) {
-        ts.add(future.get());
-      }
-      return ts;
-    } catch (ExecutionException | InterruptedException e) {
-      throw new SolverException(e);
-    }
+  private record Point(double x, double y) {
+
   }
 
 }

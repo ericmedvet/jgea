@@ -105,11 +105,16 @@ public class CellularAutomataBasedSolver<G, S, Q> extends AbstractPopulationBase
     AtomicLong counter = new AtomicLong(0);
     List<? extends G> genotypes = genotypeFactory.build(freeCells.size(), random);
     List<Individual<G, S, Q>> newIndividuals = Misc.parallelCall(
-        mapTasks(
+        Misc.triMapTasks(
             genotypes.stream()
                 .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
                 .toList(),
-            (cg, s, _) -> Individual.from(cg, solutionMapper, s.problem().qualityFunction(), s.nOfIterations()),
+            (cg, s, _) -> Individual.<G, S, Q>from(
+                cg,
+                solutionMapper,
+                s.problem().qualityFunction(),
+                s.nOfIterations()
+            ),
             newState,
             random
         ),

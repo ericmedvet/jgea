@@ -86,7 +86,7 @@ public class SpeciatedEvolver<G, S, Q> extends AbstractPopulationBasedIterativeS
     );
     AtomicLong counter = new AtomicLong(0);
     Collection<Individual<G, S, Q>> newIndividuals = Misc.parallelCall(
-        mapTasks(
+        Misc.triMapTasks(
             genotypeFactory.build(populationSize, random)
                 .stream()
                 .map(g -> new ChildGenotype<>(counter.getAndIncrement(), g, List.of()))
