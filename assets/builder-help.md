@@ -1412,6 +1412,19 @@ Aliases: `ea.f`, `ea.function`
 
 Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.NamedFunction">NamedFunction</abbr>&lt;X, <abbr title="java.util.Collection">Collection</abbr>&lt;I&gt;&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.all()` by jgea-experimenter:2.8.2-SNAPSHOT
 
+### Builder `ea.function.archiveAreaCoverage()`
+
+`ea.f.archiveAreaCoverage(of; format; name; unique)`
+
+| Param | Type | Default | Java type |
+| --- | --- | --- | --- |
+| `of` | npm | `f.identity()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;X, <abbr title="io.github.ericmedvet.jgea.core.solver.mapelites.archive.TwoDKeyArchive">TwoDKeyArchive</abbr>&lt;?, ?&gt;&gt;</code> |
+| `format` | s | `%4.2f` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `name` | s | `''area.coverage''` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `unique` | b | `true` | <code>boolean</code> |
+
+Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.FormattedNamedFunction">FormattedNamedFunction</abbr>&lt;X, <abbr title="java.lang.Double">Double</abbr>&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.archiveAreaCoverage()` by jgea-experimenter:2.8.2-SNAPSHOT
+
 ### Builder `ea.function.archiveContents()`
 
 `ea.f.archiveContents(of; format)`
@@ -1425,12 +1438,14 @@ Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.FormattedName
 
 ### Builder `ea.function.archiveCoverage()`
 
-`ea.f.archiveCoverage(of; format)`
+`ea.f.archiveCoverage(of; format; name; unique)`
 
 | Param | Type | Default | Java type |
 | --- | --- | --- | --- |
 | `of` | npm | `f.identity()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;X, <abbr title="io.github.ericmedvet.jgea.core.solver.mapelites.archive.Archive">Archive</abbr>&lt;?, ?, ?&gt;&gt;</code> |
 | `format` | s | `%4.2f` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `name` | s | `''coverage''` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `unique` | b | `true` | <code>boolean</code> |
 
 Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.FormattedNamedFunction">FormattedNamedFunction</abbr>&lt;X, <abbr title="java.lang.Double">Double</abbr>&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.archiveCoverage()` by jgea-experimenter:2.8.2-SNAPSHOT
 
@@ -1443,6 +1458,20 @@ Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.FormattedName
 | `of` | npm | `f.identity()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;X, <abbr title="io.github.ericmedvet.jgea.core.solver.mapelites.archive.TwoDKeyArchive">TwoDKeyArchive</abbr>&lt;?, T&gt;&gt;</code> |
 
 Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.NamedFunction">NamedFunction</abbr>&lt;X, <abbr title="java.util.Map">Map</abbr>&lt;<abbr title="io.github.ericmedvet.jviz.core.geometry.Polygon">Polygon</abbr>, T&gt;&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.archiveToPolygons()` by jgea-experimenter:2.8.2-SNAPSHOT
+
+### Builder `ea.function.areaQdScore()`
+
+`ea.f.areaQdScore(of; qFunction; format; name; unique)`
+
+| Param | Type | Default | Java type |
+| --- | --- | --- | --- |
+| `of` | npm | `f.identity()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;X, <abbr title="io.github.ericmedvet.jgea.core.solver.mapelites.archive.TwoDKeyArchive">TwoDKeyArchive</abbr>&lt;?, C&gt;&gt;</code> |
+| `qFunction` | npm | `ea.f.quality()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;C, <abbr title="java.lang.Double">Double</abbr>&gt;</code> |
+| `format` | s | `%f` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `name` | s | `''area.qd.score[{qFunction.name}]''` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `unique` | b | `true` | <code>boolean</code> |
+
+Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.FormattedNamedFunction">FormattedNamedFunction</abbr>&lt;X, <abbr title="java.lang.Double">Double</abbr>&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.areaQdScore()` by jgea-experimenter:2.8.2-SNAPSHOT
 
 ### Builder `ea.function.asDouble()`
 
@@ -1954,6 +1983,21 @@ Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.NamedFunction
 | `of` | npm | `f.identity()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;X, <abbr title="io.github.ericmedvet.jgea.core.solver.State">State</abbr>&lt;?, ?&gt;&gt;</code> |
 
 Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.NamedFunction">NamedFunction</abbr>&lt;X, <abbr title="io.github.ericmedvet.jgea.core.util.Progress">Progress</abbr>&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.progress()` by jgea-experimenter:2.8.2-SNAPSHOT
+
+### Builder `ea.function.qdScore()`
+
+`ea.f.qdScore(of; qFunction; format; name; unique; relative)`
+
+| Param | Type | Default | Java type |
+| --- | --- | --- | --- |
+| `of` | npm | `f.identity()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;X, <abbr title="io.github.ericmedvet.jgea.core.solver.mapelites.archive.Archive">Archive</abbr>&lt;?, ?, C&gt;&gt;</code> |
+| `qFunction` | npm | `ea.f.quality()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;C, <abbr title="java.lang.Double">Double</abbr>&gt;</code> |
+| `format` | s | `%f` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `name` | s | `''qd.score[{qFunction.name}]''` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `unique` | b | `true` | <code>boolean</code> |
+| `relative` | b | `true` | <code>boolean</code> |
+
+Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.FormattedNamedFunction">FormattedNamedFunction</abbr>&lt;X, <abbr title="java.lang.Double">Double</abbr>&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.qdScore()` by jgea-experimenter:2.8.2-SNAPSHOT
 
 ### Builder `ea.function.quality()`
 

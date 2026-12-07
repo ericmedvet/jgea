@@ -64,6 +64,7 @@ import io.github.ericmedvet.jsdynsym.core.numerical.MultivariateRealFunction;
 import io.github.ericmedvet.jsdynsym.core.numerical.named.NamedUnivariateRealFunction;
 import io.github.ericmedvet.jviz.core.geometry.Polygon;
 import java.util.*;
+import java.util.Map.Entry;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -76,15 +77,6 @@ public class Functions {
   }
 
   @Cacheable
-  public static <X, T> FormattedNamedFunction<X, Collection<T>> archiveContents(
-      @Param(value = "of", dNPM = "f.identity()") Function<X, Archive<?, ?, T>> beforeF,
-      @Param(value = "format", dS = "%4.2f") String format
-  ) {
-    Function<Archive<?, ?, T>, Collection<T>> f = Archive::contents;
-    return FormattedNamedFunction.from(f, format, "contents").compose(beforeF);
-  }
-
-  @Cacheable
   public static <X, I extends Individual<G, S, Q>, G, S, Q> NamedFunction<X, Collection<I>> all(
       @Param(value = "of", dNPM = "f.identity()") Function<X, POCPopulationState<I, G, S, Q, ?>> beforeF
   ) {
@@ -94,12 +86,61 @@ public class Functions {
   }
 
   @Cacheable
-  public static <X> FormattedNamedFunction<X, Double> archiveCoverage(
-      @Param(value = "of", dNPM = "f.identity()") Function<X, Archive<?, ?, ?>> beforeF,
+  public static <X> FormattedNamedFunction<X, Double> archiveAreaCoverage(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, TwoDKeyArchive<?, ?>> beforeF,
+      @Param(value = "format", dS = "%4.2f") String format,
+      @Param(value = "name", iS = "area.coverage") String name,
+      @Param(value = "unique", dB = true) boolean unique
+  ) {
+    Function<TwoDKeyArchive<?, ?>, Double> f;
+    if (unique) {
+      f = archive -> {
+        double distinctNonEmpty = archive.localizedContents()
+            .entrySet()
+            .stream()
+            .filter(e -> e.getValue() != null)
+            .collect(
+                Collectors.groupingBy(
+                    Entry::getValue,
+                    Collectors.averagingDouble(e -> e.getKey().area())
+                )
+            )
+            .values()
+            .stream()
+            .mapToDouble(v -> v)
+            .sum();
+        double all = archive.localizedContents().keySet().stream().mapToDouble(Polygon::area).sum();
+        return distinctNonEmpty / all;
+      };
+    } else {
+      f = TwoDKeyArchive::areaCoverage;
+    }
+    return FormattedNamedFunction.from(f, format, name).compose(beforeF);
+  }
+
+  @Cacheable
+  public static <X, T> FormattedNamedFunction<X, Collection<T>> archiveContents(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, Archive<?, ?, T>> beforeF,
       @Param(value = "format", dS = "%4.2f") String format
   ) {
-    Function<Archive<?, ?, ?>, Double> f = Archive::coverage;
-    return FormattedNamedFunction.from(f, format, "coverage").compose(beforeF);
+    Function<Archive<?, ?, T>, Collection<T>> f = Archive::contents;
+    return FormattedNamedFunction.from(f, format, "contents").compose(beforeF);
+  }
+
+  @Cacheable
+  public static <X> FormattedNamedFunction<X, Double> archiveCoverage(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, Archive<?, ?, ?>> beforeF,
+      @Param(value = "format", dS = "%4.2f") String format,
+      @Param(value = "name", iS = "coverage") String name,
+      @Param(value = "unique", dB = true) boolean unique
+  ) {
+    Function<Archive<?, ?, ?>, Double> f;
+    if (unique) {
+      f = archive -> (double) archive.contents().stream().distinct().count() / (double) archive.capacity();
+    } else {
+      f = Archive::coverage;
+    }
+    return FormattedNamedFunction.from(f, format, name).compose(beforeF);
   }
 
   @Cacheable
@@ -111,11 +152,49 @@ public class Functions {
   }
 
   @Cacheable
-  public static <X, G, S, Q> NamedFunction<X, NumericalKeyArchive<? extends MEIndividual<G, S, Q>, ? extends MEIndividual<G, S, Q>>> coMeArchive1(
-      @Param(value = "of", dNPM = "f.identity()") Function<X, CoMEPopulationState<G, ?, S, ?, ?, Q, ?>> beforeF
+  public static <X, C> FormattedNamedFunction<X, Double> areaQdScore(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, TwoDKeyArchive<?, C>> beforeF,
+      @Param(value = "qFunction", dNPM = "ea.f.quality()") Function<C, Double> qFunction,
+      @Param(value = "format", dS = "%f") String format,
+      @Param(value = "name", iS = "area.qd.score[{qFunction.name}]") String name,
+      @Param(value = "unique", dB = true) boolean unique
   ) {
-    Function<CoMEPopulationState<G, ?, S, ?, ?, Q, ?>, NumericalKeyArchive<? extends MEIndividual<G, S, Q>, ? extends MEIndividual<G, S, Q>>> f = CoMEPopulationState::archive1;
-    return NamedFunction.from(f, "archive1").compose(beforeF);
+    Function<TwoDKeyArchive<?, C>, Double> f = archive -> {
+      double totArea = archive.localizedContents()
+          .keySet()
+          .stream()
+          .mapToDouble(Polygon::area)
+          .sum();
+      double sum;
+      if (unique) {
+        sum = archive.localizedContents()
+            .entrySet()
+            .stream()
+            .filter(e -> e.getValue() != null)
+            .collect(
+                Collectors.groupingBy(
+                    Entry::getValue,
+                    Collectors.averagingDouble(e -> e.getKey().area())
+                )
+            )
+            .entrySet()
+            .stream()
+            .mapToDouble(e -> qFunction.apply(e.getKey()) * e.getValue())
+            .sum();
+      } else {
+        sum = archive.localizedContents()
+            .entrySet()
+            .stream()
+            .mapToDouble(e -> e.getKey().area() * qFunction.apply(e.getValue()))
+            .sum();
+      }
+      return sum / totArea;
+    };
+    return FormattedNamedFunction.from(
+        f,
+        format.equals("%f") ? FormattedFunction.format(qFunction) : format,
+        name
+    ).compose(beforeF);
   }
 
   @Cacheable
@@ -154,6 +233,14 @@ public class Functions {
         .iterator()
         .next();
     return NamedFunction.from(f, "best").compose(beforeF);
+  }
+
+  @Cacheable
+  public static <X, G, S, Q> NamedFunction<X, NumericalKeyArchive<? extends MEIndividual<G, S, Q>, ? extends MEIndividual<G, S, Q>>> coMeArchive1(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, CoMEPopulationState<G, ?, S, ?, ?, Q, ?>> beforeF
+  ) {
+    Function<CoMEPopulationState<G, ?, S, ?, ?, Q, ?>, NumericalKeyArchive<? extends MEIndividual<G, S, Q>, ? extends MEIndividual<G, S, Q>>> f = CoMEPopulationState::archive1;
+    return NamedFunction.from(f, "archive1").compose(beforeF);
   }
 
   @Cacheable
@@ -212,17 +299,6 @@ public class Functions {
       return archive;
     };
     return NamedFunction.from(f, "computed.archive");
-  }
-
-  @Cacheable
-  public static <X, G, S, Q> NamedFunction<X, NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>>> maMeArchive(
-      @Param(value = "of", dNPM = "f.identity()") Function<X, MAMEPopulationState<G, S, Q, ?>> beforeF,
-      @Param("n") int n
-  ) {
-    Function<MAMEPopulationState<G, S, Q, ?>, NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>>> f = s -> s
-        .archives()
-        .get(n);
-    return NamedFunction.from(f, "archive[%d]".formatted(n)).compose(beforeF);
   }
 
   @Cacheable
@@ -372,6 +448,45 @@ public class Functions {
   }
 
   @Cacheable
+  public static <X> FormattedNamedFunction<X, Double> isCrossRedundancy(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, IntString> beforeF,
+      @Param(value = "startOffset", dI = 0) int startOffset,
+      @Param(value = "endOffset", dI = 0) int endOffset,
+      @Param(value = "splitOffset", dI = 0) int splitOffset,
+      @Param(value = "format", dS = "%5.3f") String format
+  ) {
+    Function<IntString, Double> f = is -> {
+      List<Integer> indexes = is.genes().subList(startOffset, is.genes().size() - endOffset);
+      List<Integer> leftIndexes = indexes.subList(0, splitOffset);
+      List<Integer> rightIndexes = indexes.subList(splitOffset, indexes.size());
+      Set<Integer> commonIndexes = new HashSet<>(leftIndexes);
+      commonIndexes.retainAll(rightIndexes);
+      double leftRate = (double) commonIndexes.size() / (double) leftIndexes.size();
+      double rightRate = (double) commonIndexes.size() / (double) rightIndexes.size();
+      return (leftRate + rightRate) / 2d;
+    };
+    return FormattedNamedFunction.from(
+        f,
+        format,
+        "is.cross.redundancy[%d;%d;%d]".formatted(startOffset, endOffset, splitOffset)
+    ).compose(beforeF);
+  }
+
+  @Cacheable
+  public static <X> FormattedNamedFunction<X, Integer> isLb(
+      @Param(value = "name", iS = "is.lower.bound") String name,
+      @Param(value = "of", dNPM = "f.identity()") Function<X, IntString> beforeF,
+      @Param(value = "format", dS = "%2d") String format
+  ) {
+    Function<IntString, Integer> f = IntString::lowerBound;
+    return FormattedNamedFunction.from(
+        f,
+        format,
+        name
+    ).compose(beforeF);
+  }
+
+  @Cacheable
   public static <X> FormattedNamedFunction<X, Integer> isParameter(
       @Param(value = "name", iS = "is.{parameter}") String name,
       @Param(value = "of", dNPM = "f.identity()") Function<X, IntString> beforeF,
@@ -395,31 +510,25 @@ public class Functions {
   }
 
   @Cacheable
-  public static <X> FormattedNamedFunction<X, Integer> isLb(
-      @Param(value = "name", iS = "is.lower.bound") String name,
+  public static <X> FormattedNamedFunction<X, Double> isRedundancy(
       @Param(value = "of", dNPM = "f.identity()") Function<X, IntString> beforeF,
-      @Param(value = "format", dS = "%2d") String format
+      @Param(value = "startOffset", dI = 0) int startOffset,
+      @Param(value = "endOffset", dI = 0) int endOffset,
+      @Param(value = "format", dS = "%5.3f") String format
   ) {
-    Function<IntString, Integer> f = IntString::lowerBound;
+    Function<IntString, Double> f = is -> 1d - (double) is.genes()
+        .subList(startOffset, is.genes().size() - endOffset)
+        .stream()
+        .distinct()
+        .count() / (double) (is.size() - startOffset - endOffset);
     return FormattedNamedFunction.from(
         f,
         format,
-        name
-    ).compose(beforeF);
-  }
-
-  @Cacheable
-  public static <X> FormattedNamedFunction<X, Integer> isUb(
-      @Param(value = "name", iS = "is.upper.bound") String name,
-      @Param(value = "of", dNPM = "f.identity()") Function<X, IntString> beforeF,
-      @Param(value = "format", dS = "%2d") String format
-  ) {
-    Function<IntString, Integer> f = IntString::upperBound;
-    return FormattedNamedFunction.from(
-        f,
-        format,
-        name
-    ).compose(beforeF);
+        "is.redundancy[%d;%d]".formatted(startOffset, endOffset)
+    )
+        .compose(
+            beforeF
+        );
   }
 
   @Cacheable
@@ -459,50 +568,17 @@ public class Functions {
   }
 
   @Cacheable
-  public static <X> FormattedNamedFunction<X, Double> isCrossRedundancy(
+  public static <X> FormattedNamedFunction<X, Integer> isUb(
+      @Param(value = "name", iS = "is.upper.bound") String name,
       @Param(value = "of", dNPM = "f.identity()") Function<X, IntString> beforeF,
-      @Param(value = "startOffset", dI = 0) int startOffset,
-      @Param(value = "endOffset", dI = 0) int endOffset,
-      @Param(value = "splitOffset", dI = 0) int splitOffset,
-      @Param(value = "format", dS = "%5.3f") String format
+      @Param(value = "format", dS = "%2d") String format
   ) {
-    Function<IntString, Double> f = is -> {
-      List<Integer> indexes = is.genes().subList(startOffset, is.genes().size() - endOffset);
-      List<Integer> leftIndexes = indexes.subList(0, splitOffset);
-      List<Integer> rightIndexes = indexes.subList(splitOffset, indexes.size());
-      Set<Integer> commonIndexes = new HashSet<>(leftIndexes);
-      commonIndexes.retainAll(rightIndexes);
-      double leftRate = (double) commonIndexes.size() / (double) leftIndexes.size();
-      double rightRate = (double) commonIndexes.size() / (double) rightIndexes.size();
-      return (leftRate + rightRate) / 2d;
-    };
+    Function<IntString, Integer> f = IntString::upperBound;
     return FormattedNamedFunction.from(
         f,
         format,
-        "is.cross.redundancy[%d;%d;%d]".formatted(startOffset, endOffset, splitOffset)
+        name
     ).compose(beforeF);
-  }
-
-  @Cacheable
-  public static <X> FormattedNamedFunction<X, Double> isRedundancy(
-      @Param(value = "of", dNPM = "f.identity()") Function<X, IntString> beforeF,
-      @Param(value = "startOffset", dI = 0) int startOffset,
-      @Param(value = "endOffset", dI = 0) int endOffset,
-      @Param(value = "format", dS = "%5.3f") String format
-  ) {
-    Function<IntString, Double> f = is -> 1d - (double) is.genes()
-        .subList(startOffset, is.genes().size() - endOffset)
-        .stream()
-        .distinct()
-        .count() / (double) (is.size() - startOffset - endOffset);
-    return FormattedNamedFunction.from(
-        f,
-        format,
-        "is.redundancy[%d;%d]".formatted(startOffset, endOffset)
-    )
-        .compose(
-            beforeF
-        );
   }
 
   @Cacheable
@@ -512,6 +588,17 @@ public class Functions {
     Function<POCPopulationState<I, G, S, Q, ?>, Collection<I>> f = state -> state.pocPopulation()
         .lasts();
     return NamedFunction.from(f, "lasts").compose(beforeF);
+  }
+
+  @Cacheable
+  public static <X, G, S, Q> NamedFunction<X, NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>>> maMeArchive(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, MAMEPopulationState<G, S, Q, ?>> beforeF,
+      @Param("n") int n
+  ) {
+    Function<MAMEPopulationState<G, S, Q, ?>, NumericalKeyArchive<MEIndividual<G, S, Q>, MEIndividual<G, S, Q>>> f = s -> s
+        .archives()
+        .get(n);
+    return NamedFunction.from(f, "archive[%d]".formatted(n)).compose(beforeF);
   }
 
   @Cacheable
@@ -555,31 +642,6 @@ public class Functions {
   ) {
     Function<MultiFidelityMEPopulationState.LocalState<?, ?, ?>, Long> f = MultiFidelityMEPopulationState.LocalState::nOfQualityEvaluations;
     return FormattedNamedFunction.from(f, format, "n.evals").compose(beforeF);
-  }
-
-  @Alias(name = "srTreeShortVarName", value = """
-      srTreeVarNameChange(
-        findRegex = "(([a-zA-Z])[a-z]++_?)";
-        replaceExpr ="$2"
-      )
-      """)
-  @Cacheable
-  public static <X> FormattedNamedFunction<X, Tree<Element>> srTreeVarNameChange(
-      @Param(value = "name", iS = "var.name.change") String name,
-      @Param(value = "of", dNPM = "f.identity()") Function<X, Tree<Element>> beforeF,
-      @Param(value = "format", dS = "s") String format,
-      @Param(value = "map", dNPM = "m.sMap()") Map<String, String> map,
-      @Param(value = "findRegex", dS = "") String findRegex,
-      @Param(value = "replaceExpr", dS = "") String replaceExpr
-  ) {
-    Function<Tree<Element>, Tree<Element>> f = t -> t.map(
-        e -> switch (e) {
-          case Variable v ->
-            new Variable(map.getOrDefault(v.name(), v.name()).replaceAll(findRegex, replaceExpr));
-          default -> e;
-        }
-    );
-    return FormattedNamedFunction.from(f, format, name).compose(beforeF);
   }
 
   @Cacheable
@@ -722,6 +784,31 @@ public class Functions {
   }
 
   @Cacheable
+  public static <X, C> FormattedNamedFunction<X, Double> qdScore(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, Archive<?, ?, C>> beforeF,
+      @Param(value = "qFunction", dNPM = "ea.f.quality()") Function<C, Double> qFunction,
+      @Param(value = "format", dS = "%f") String format,
+      @Param(value = "name", iS = "qd.score[{qFunction.name}]") String name,
+      @Param(value = "unique", dB = true) boolean unique,
+      @Param(value = "relative", dB = true) boolean relative
+  ) {
+    Function<Archive<?, ?, C>, Double> f = archive -> {
+      double sum = (unique ? archive.contents().stream().distinct() : archive.contents().stream()).mapToDouble(
+          qFunction::apply
+      ).sum();
+      if (relative) {
+        sum = sum / (double) archive.capacity();
+      }
+      return sum;
+    };
+    return FormattedNamedFunction.from(
+        f,
+        format.equals("%f") ? FormattedFunction.format(qFunction) : format,
+        name
+    ).compose(beforeF);
+  }
+
+  @Cacheable
   public static <X, Q> FormattedNamedFunction<X, Q> quality(
       @Param(value = "of", dNPM = "f.identity()") Function<X, Individual<?, ?, Q>> beforeF,
       @Param(value = "format", dS = "%s") String format
@@ -810,30 +897,29 @@ public class Functions {
     return FormattedNamedFunction.from(f, format, "solution").compose(beforeF);
   }
 
+  @Alias(name = "srTreeShortVarName", value = """
+      srTreeVarNameChange(
+        findRegex = "(([a-zA-Z])[a-z]++_?)";
+        replaceExpr ="$2"
+      )
+      """)
   @Cacheable
-  public static <X> NamedFunction<X, Map<List<Double>, List<Double>>> uniformSample(
-      @Param(value = "of", dNPM = "f.identity()") Function<X, MultivariateRealFunction> beforeF,
-      @Param(value = "name", iS = "uniform.sample") String name,
-      @Param("ranges") List<DoubleRange> ranges,
-      @Param(value = "nOfPoints", dI = 10) int nOfPoints
+  public static <X> FormattedNamedFunction<X, Tree<Element>> srTreeVarNameChange(
+      @Param(value = "name", iS = "var.name.change") String name,
+      @Param(value = "of", dNPM = "f.identity()") Function<X, Tree<Element>> beforeF,
+      @Param(value = "format", dS = "s") String format,
+      @Param(value = "map", dNPM = "m.sMap()") Map<String, String> map,
+      @Param(value = "findRegex", dS = "") String findRegex,
+      @Param(value = "replaceExpr", dS = "") String replaceExpr
   ) {
-    Function<MultivariateRealFunction, Map<List<Double>, List<Double>>> f = nds -> {
-      List<List<Double>> sampledRanges = ranges
-          .stream()
-          .map(r -> r.points(nOfPoints).boxed().toList())
-          .toList();
-      List<List<Double>> points = Misc.cartesian(sampledRanges);
-      return points.stream()
-          .collect(
-              Collectors.toMap(
-                  p -> p,
-                  p -> Arrays.stream(nds.apply(p.stream().mapToDouble(d -> d).toArray()))
-                      .boxed()
-                      .toList()
-              )
-          );
-    };
-    return NamedFunction.from(f, name).compose(beforeF);
+    Function<Tree<Element>, Tree<Element>> f = t -> t.map(
+        e -> switch (e) {
+          case Variable v ->
+            new Variable(map.getOrDefault(v.name(), v.name()).replaceAll(findRegex, replaceExpr));
+          default -> e;
+        }
+    );
+    return FormattedNamedFunction.from(f, format, name).compose(beforeF);
   }
 
   @Cacheable
@@ -962,6 +1048,32 @@ public class Functions {
         .distinct()
         .count();
     return FormattedNamedFunction.from(f, format, "ttpn.n.types").compose(beforeF);
+  }
+
+  @Cacheable
+  public static <X> NamedFunction<X, Map<List<Double>, List<Double>>> uniformSample(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, MultivariateRealFunction> beforeF,
+      @Param(value = "name", iS = "uniform.sample") String name,
+      @Param("ranges") List<DoubleRange> ranges,
+      @Param(value = "nOfPoints", dI = 10) int nOfPoints
+  ) {
+    Function<MultivariateRealFunction, Map<List<Double>, List<Double>>> f = nds -> {
+      List<List<Double>> sampledRanges = ranges
+          .stream()
+          .map(r -> r.points(nOfPoints).boxed().toList())
+          .toList();
+      List<List<Double>> points = Misc.cartesian(sampledRanges);
+      return points.stream()
+          .collect(
+              Collectors.toMap(
+                  p -> p,
+                  p -> Arrays.stream(nds.apply(p.stream().mapToDouble(d -> d).toArray()))
+                      .boxed()
+                      .toList()
+              )
+          );
+    };
+    return NamedFunction.from(f, name).compose(beforeF);
   }
 
   @Cacheable

@@ -1,7 +1,11 @@
 $basePath = ''../../Documenti/experiments/{^^.name}/{^^.startTime}/''
 $dT = 0.1
 $tRange = m.range(min = 0; max = 30)
-$qFunction = f.mapValue(key = "final.dist"; of = ea.f.behaviorQuality(); format = "%5.3f")
+$qFunction = ea.f.numExpr(
+  expr = "-(1;÷(a;√(2)))";
+  args = [f.mapValue(key = "final.dist"; of = ea.f.behaviorQuality())];
+  format = "%5.3f"
+)
 $sDescX = ds.e.n.x(of = ds.e.n.finalRobotP(of = ea.f.behavior(of = ea.f.quality())))
 $sDescY = ds.e.n.y(of = ds.e.n.finalRobotP(of = ea.f.behavior(of = ea.f.quality())))
 $mDesc = f.each(
@@ -33,8 +37,8 @@ $arenaS = ds.arena.prepared(
 )
 
 ea.experiment(
-  runs = (randomGenerator = (seed = [1:1:5]) * [m.defaultRG()])
-  * (solver = (stop = ea.sc.nOfQualityEvaluations(n = 10000))
+  runs = (randomGenerator = (seed = [1:1:3]) * [m.defaultRG()])
+  * (solver = (stop = ea.sc.nOfQualityEvaluations(n = 5000))
   * (representation = [ea.representation.doubleString()])
   * (mapper = [
     ea.mapper.dsToParametrized(name = "mlp"; parametrized = ds.num.mlp(innerLayers = [8]))
@@ -63,7 +67,7 @@ ea.experiment(
     )
   ])
   * (problem = (simulation = (environment = (arena = [
-    $arenaE;
+    % $arenaE;
     $arenaB;
     $arenaS
   ])
@@ -86,11 +90,32 @@ ea.experiment(
       onlyLast = true
     );
 
-    % ========= FITNESS PROGRESSION PLOTS
+    % ========= PROGRESSION PLOTS
     ea.l.savePlotForExp(
       path = $basePath + "best-fitness.svg";
       plot = ea.plot.multi.quality(q = $qFunction);
       configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      type = svg
+    );
+    ea.l.savePlotForExp(
+      path = $basePath + "qd-score.svg";
+      plot = ea.plot.multi.xyExp(y = ea.f.qdScore(qFunction = f.composition(of = ea.f.quality(); then = $qFunction); of = ea.f.meArchive()));
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      kCondition = predicate.matches(f = f.mappableKey(key = "solver.name"); regex = "[mt]e.*");
+      type = svg
+    );
+    ea.l.savePlotForExp(
+      path = $basePath + "area-qd-score.svg";
+      plot = ea.plot.multi.xyExp(y = ea.f.areaQdScore(qFunction = f.composition(of = ea.f.quality(); then = $qFunction); of = ea.f.meArchive()));
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      kCondition = predicate.matches(f = f.mappableKey(key = "solver.name"); regex = "[mt]e.*");
+      type = svg
+    );
+    ea.l.savePlotForExp(
+      path = $basePath + "area-coverage.svg";
+      plot = ea.plot.multi.xyExp(y = ea.f.archiveAreaCoverage(of = ea.f.meArchive()));
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      kCondition = predicate.matches(f = f.mappableKey(key = "solver.name"); regex = "[mt]e.*");
       type = svg
     );
 

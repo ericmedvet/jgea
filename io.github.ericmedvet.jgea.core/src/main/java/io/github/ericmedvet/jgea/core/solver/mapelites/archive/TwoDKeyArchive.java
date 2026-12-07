@@ -32,23 +32,22 @@ import java.util.stream.Collectors;
 
 public interface TwoDKeyArchive<V, C> extends NumericalKeyArchive<V, C> {
 
-  void put(double x, double y, V value);
-
-  Optional<C> get(double x, double y);
+  default double areaCoverage() {
+    double all = 0d;
+    double nonEmpty = 0d;
+    for (Map.Entry<Polygon, ?> entry : localizedContents().entrySet()) {
+      double area = entry.getKey().area();
+      all = all + area;
+      if (entry.getValue() != null) {
+        nonEmpty = nonEmpty + area;
+      }
+    }
+    return nonEmpty / all;
+  }
 
   @Override
   default int arity() {
     return 2;
-  }
-
-  @Override
-  default void put(List<Double> key, V value) {
-    if (key.size() != 2) {
-      throw new IllegalArgumentException(
-          "Key has %d dimensions instead of 2".formatted(key.size())
-      );
-    }
-    put(key.getFirst(), key.getLast(), value);
   }
 
   @Override
@@ -60,6 +59,8 @@ public interface TwoDKeyArchive<V, C> extends NumericalKeyArchive<V, C> {
     }
     return get(key.getFirst(), key.getLast());
   }
+
+  Optional<C> get(double x, double y);
 
   Map<Polygon, C> localizedContents();
 
@@ -76,11 +77,6 @@ public interface TwoDKeyArchive<V, C> extends NumericalKeyArchive<V, C> {
       @Override
       public int capacity() {
         return thisArchive.capacity();
-      }
-
-      @Override
-      public Set<List<Double>> valuedKeys() {
-        return thisArchive.valuedKeys();
       }
 
       @Override
@@ -109,6 +105,23 @@ public interface TwoDKeyArchive<V, C> extends NumericalKeyArchive<V, C> {
             "Cannot put values as this is a readonly view of %s".formatted(thisArchive)
         );
       }
+
+      @Override
+      public Set<List<Double>> valuedKeys() {
+        return thisArchive.valuedKeys();
+      }
     };
+  }
+
+  void put(double x, double y, V value);
+
+  @Override
+  default void put(List<Double> key, V value) {
+    if (key.size() != 2) {
+      throw new IllegalArgumentException(
+          "Key has %d dimensions instead of 2".formatted(key.size())
+      );
+    }
+    put(key.getFirst(), key.getLast(), value);
   }
 }
