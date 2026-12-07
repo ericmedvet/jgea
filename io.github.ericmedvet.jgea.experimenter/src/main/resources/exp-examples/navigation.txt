@@ -38,7 +38,7 @@ $arenaS = ds.arena.prepared(
 
 ea.experiment(
   runs = (randomGenerator = (seed = [1:1:3]) * [m.defaultRG()])
-  * (solver = (stop = ea.sc.nOfQualityEvaluations(n = 5000))
+  * (solver = (stop = ea.sc.nOfQualityEvaluations(n = 1000))
   * (representation = [ea.representation.doubleString()])
   * (mapper = [
     ea.mapper.dsToParametrized(name = "mlp"; parametrized = ds.num.mlp(innerLayers = [8]))
@@ -123,6 +123,12 @@ ea.experiment(
     ea.l.savePlotForExp(
       path = $basePath + "final-best-fitness.svg";
       plot = ea.plot.multi.qualityBoxplot(q = $qFunction);
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      type = svg
+    );
+    ea.l.savePlotForExp(
+      path = $basePath + "best-fitness-auc.svg";
+      plot = ea.plot.multi.qualityAucBoxplot(q = $qFunction; normalized = true);
       configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
       type = svg
     );

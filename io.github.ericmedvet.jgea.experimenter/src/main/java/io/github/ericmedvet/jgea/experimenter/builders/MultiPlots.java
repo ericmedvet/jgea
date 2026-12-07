@@ -75,7 +75,25 @@ import io.github.ericmedvet.jnb.core.*;
     """
         ea.plot.multi.yBoxplotExp(y = f.uniqueness(of = f.each(mapF = ea.f.genotype(); of = ea.f.all())))
         """) // spotless:on
+@Alias(
+    name = "aucBoxplotExp", value = // spotless:off
+    """
+        viz.plot.multi.aucBoxplot(
+          xSubplot = f.interpolated(name = problem; s = "{problem.name}");
+          ySubplot = f.interpolated(name = none; s = "_");
+          box = f.interpolated(name = solver; s = "{solver.name}");
+          predicateValue = f.identity();
+          condition = predicate.always();
+          x = ea.f.nOfEvals()
+        )
+        """) // spotless:on
+@Alias(
+    name = "qualityAucBoxplot", passThroughParams = {@PassThroughParam(name = "q", value = "f.identity()", type = ParamMap.Type.NAMED_PARAM_MAP)}, value = // spotless:off
+    """
+        ea.plot.multi.aucBoxplotExp(y = f.composition(of = ea.f.quality(of = ea.f.best()); then = $q))
+        """) // spotless:on
 public class MultiPlots {
+
   private MultiPlots() {
   }
 }
