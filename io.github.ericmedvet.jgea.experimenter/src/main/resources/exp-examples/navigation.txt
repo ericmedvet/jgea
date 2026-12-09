@@ -126,12 +126,12 @@ ea.experiment(
       configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
       type = svg
     );
-    ea.l.savePlotForExp(
-      path = $basePath + "best-fitness-auc.svg";
-      plot = ea.plot.multi.qualityAucBoxplot(q = $qFunction; normalized = true);
-      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
-      type = svg
-    );
+    %ea.l.savePlotForExp(
+    %  path = $basePath + "best-fitness-auc.svg";
+    %  plot = ea.plot.multi.qualityAucBoxplot(q = $qFunction; normalized = true);
+    %  configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+    %  type = svg
+    %);
 
     % ========= ARCHIVE PLOTS
     ea.l.savePlotForRun(
