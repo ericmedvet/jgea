@@ -120,21 +120,21 @@ ea.experiment(
     );
 
     % ========= BOX PLOTS
-    ea.l.savePlotForExp(
+    ea.l.savePlotAndTsvForExp(
       path = $basePath + "final-best-fitness.svg";
       plot = ea.plot.multi.qualityBoxplot(q = $qFunction);
       configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
       type = svg
     );
-    %ea.l.savePlotForExp(
-    %  path = $basePath + "best-fitness-auc.svg";
-    %  plot = ea.plot.multi.qualityAucBoxplot(q = $qFunction; normalized = true);
-    %  configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
-    %  type = svg
-    %);
+    ea.l.savePlotForExp(
+      path = $basePath + "best-fitness-auc.svg";
+      plot = ea.plot.multi.qualityAucBoxplot(q = $qFunction; normalized = true);
+      configuration = viz.plot.conf.image(axesShow = all; axesIndependences = [all]);
+      type = svg
+    );
 
     % ========= ARCHIVE PLOTS
-    ea.l.savePlotForRun(
+    ea.l.savePlotAndTsvForRun(
       path = $basePath + "{solver.name}/{problem.name}/{randomGenerator.seed}-archive.svg";
       plot = ea.plot.single.me(q = $qFunction);
       kCondition = predicate.matches(f = f.mappableKey(key = "solver.name"); regex = "[mt]e.*");

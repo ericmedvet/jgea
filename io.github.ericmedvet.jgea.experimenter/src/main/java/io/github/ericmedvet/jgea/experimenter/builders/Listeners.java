@@ -67,7 +67,20 @@ import java.util.function.Predicate;
           of = $plot;
           consumers = [
             consumer.saver(path = $path; overwrite = $overwrite; of = viz.f.imagePlotter(secondary = $secondary; type = $type; configuration = $configuration));
-            consumer.saver(path = $path; overwrite = $overwrite; of = viz.f.csvPlotter(); suffix = ".tsv")
+            consumer.saver(path = $path; overwrite = $overwrite; of = viz.f.csvPlotter(); suffix = ".csv")
+          ]
+        )
+        """ // spotless:on
+)
+@Alias(
+    name = "savePlotAndTsvForExp", passThroughParams = {@PassThroughParam(name = "secondary", type = ParamMap.Type.BOOLEAN, value = "false"), @PassThroughParam(name = "overwrite", type = ParamMap.Type.BOOLEAN, value = "false"), @PassThroughParam(name = "path", type = ParamMap.Type.STRING), @PassThroughParam(name = "plot", type = ParamMap.Type.NAMED_PARAM_MAP), @PassThroughParam(name = "type", type = ParamMap.Type.STRING, value = "png"), @PassThroughParam(name = "configuration", type = Type.NAMED_PARAM_MAP, value = "viz.plot.configuration.image()")
+    }, value = // spotless:off
+    """
+        listener.onDone(
+          of = $plot;
+          consumers = [
+            consumer.saver(path = $path; overwrite = $overwrite; of = viz.f.imagePlotter(secondary = $secondary; type = $type; configuration = $configuration));
+            consumer.saver(path = $path; overwrite = $overwrite; of = viz.f.tsvPlotter(); suffix = ".tsv")
           ]
         )
         """ // spotless:on
@@ -109,7 +122,20 @@ import java.util.function.Predicate;
           of = $plot;
           consumers = [
             consumer.saver(path = $path; overwrite = $overwrite; of = viz.f.imagePlotter(secondary = $secondary; type = $type; configuration = $configuration); verbose = $verbose);
-            consumer.saver(path = $path; overwrite = $overwrite; of = viz.f.csvPlotter(); suffix = ".tsv"; verbose = $verbose)
+            consumer.saver(path = $path; overwrite = $overwrite; of = viz.f.csvPlotter(); suffix = ".csv"; verbose = $verbose)
+          ]
+        )
+        """ // spotless:on
+)
+@Alias(
+    name = "savePlotAndTsvForRun", passThroughParams = {@PassThroughParam(name = "secondary", type = ParamMap.Type.BOOLEAN, value = "false"), @PassThroughParam(name = "overwrite", type = ParamMap.Type.BOOLEAN, value = "false"), @PassThroughParam(name = "path", type = ParamMap.Type.STRING), @PassThroughParam(name = "plot", type = ParamMap.Type.NAMED_PARAM_MAP), @PassThroughParam(name = "type", type = ParamMap.Type.STRING, value = "png"), @PassThroughParam(name = "configuration", type = Type.NAMED_PARAM_MAP, value = "viz.plot.configuration.image()"), @PassThroughParam(name = "verbose", type = ParamMap.Type.BOOLEAN, value = "false")
+    }, value = // spotless:off
+    """
+        listener.onKDone(
+          of = $plot;
+          consumers = [
+            consumer.saver(path = $path; overwrite = $overwrite; of = viz.f.imagePlotter(secondary = $secondary; type = $type; configuration = $configuration); verbose = $verbose);
+            consumer.saver(path = $path; overwrite = $overwrite; of = viz.f.tsvPlotter(); suffix = ".tsv"; verbose = $verbose)
           ]
         )
         """ // spotless:on
