@@ -236,6 +236,31 @@ public class Functions {
   }
 
   @Cacheable
+  public static <X> NamedFunction<X, BitString> bsSlice(
+      @Param("from") double from,
+      @Param("to") double to,
+      @Param(value = "relative", dB = true) boolean relative,
+      @Param(value = "of", dNPM = "f.identity()") Function<X, BitString> beforeF,
+      @Param(value = "name", iS = "[{from}-{to}]") String name
+  ) {
+    Function<BitString, BitString> f = bs -> bs.slice(
+        (int) Math.clamp(relative ? (from * bs.size()) : from, 0, bs.size() - 1),
+        (int) Math.clamp(relative ? (to * bs.size()) : to, 0, bs.size())
+    );
+    return NamedFunction.from(f, name).compose(beforeF);
+  }
+
+  @Cacheable
+  public static <X> FormattedNamedFunction<X, Integer> bsToInt(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, BitString> beforeF,
+      @Param(value = "name", iS = "to.int") String name,
+      @Param(value = "format", dS = "%d") String format
+  ) {
+    Function<BitString, Integer> f = BitString::toInt;
+    return FormattedNamedFunction.from(f, name, format).compose(beforeF);
+  }
+
+  @Cacheable
   public static <X, G, S, Q> NamedFunction<X, NumericalKeyArchive<? extends MEIndividual<G, S, Q>, ? extends MEIndividual<G, S, Q>>> coMeArchive1(
       @Param(value = "of", dNPM = "f.identity()") Function<X, CoMEPopulationState<G, ?, S, ?, ?, Q, ?>> beforeF
   ) {
