@@ -37,8 +37,8 @@ $arenaS = ds.arena.prepared(
 )
 
 ea.experiment(
-  runs = (randomGenerator = (seed = [1:1:3]) * [m.defaultRG()])
-  * (solver = (stop = ea.sc.nOfQualityEvaluations(n = 1000))
+  runs = (randomGenerator = (seed = [1:1:1]) * [m.defaultRG()])
+  * (solver = (stop = ea.sc.nOfQualityEvaluations(n = 5000))
   * (representation = [ea.representation.doubleString()])
   * (mapper = [
     ea.mapper.dsToParametrized(name = "mlp"; parametrized = ds.num.mlp(innerLayers = [8]))
@@ -64,6 +64,16 @@ ea.experiment(
       name = ''me-{archive.name}+{mapper.name}'';
       descriptors = [$sDescX; $sDescY];
       archive = ea.s.me.a.grid2d(range1 = $descRangeX; range2 = $descRangeY; nOfBins1 = $nOfBins; nOfBins2 = $nOfBins)
+    );
+    ea.s.mapElites(
+      name = ''me-{archive.name}+{mapper.name}'';
+      descriptors = [$sDescX; $sDescY];
+      archive = ea.s.me.a.dynamicVoronoi(range1 = $descRangeX; range2 = $descRangeY; maxNOfPoints = $nOfPoints)
+    );
+    ea.s.mapElites(
+      name = ''me-{archive.name}+{mapper.name}'';
+      descriptors = [$sDescX; $sDescY];
+      archive = ea.s.me.a.dynamicVoronoi(range1 = $descRangeX; range2 = $descRangeY; maxNOfPoints = $nOfPoints; type = random)
     )
   ])
   * (problem = (simulation = (environment = (arena = [

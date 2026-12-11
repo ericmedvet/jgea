@@ -20,6 +20,8 @@
 
 package io.github.ericmedvet.jgea.experimenter.builders;
 
+import io.github.ericmedvet.jgea.core.solver.mapelites.archive.AbstractSplitterArchive;
+import io.github.ericmedvet.jgea.core.solver.mapelites.archive.AbstractSplitterArchive.Strategy;
 import io.github.ericmedvet.jgea.core.solver.mapelites.archive.DynamicBinaryTreeArchive;
 import io.github.ericmedvet.jgea.core.solver.mapelites.archive.DynamicVoronoiArchive;
 import io.github.ericmedvet.jgea.core.solver.mapelites.archive.GridArchive;
@@ -47,10 +49,13 @@ public class ArchiveProviders {
 
   @Cacheable
   public static NumericalKeyArchive.Provider dynamicBinaryTree(
-      @Param(value = "name", iS = "dTree({maxNOfPoints})") String name,
+      @Param(value = "name", iS = "dTree({type}-{maxNOfPoints})") String name,
       @Param("range1") DoubleRange range1,
       @Param("range2") DoubleRange range2,
-      @Param(value = "maxNOfPoints", dI = 100) int maxNOfPoints
+      @Param(value = "maxNOfPoints", dI = 100) int maxNOfPoints,
+      @Param(value = "randomGenerator", dNPM = "m.defaultRG()") RandomGenerator randomGenerator,
+      @Param(value = "randomSplitP", dD = 0.05d) double randomSplitP,
+      @Param(value = "type", dS = "best") AbstractSplitterArchive.Strategy.Type type
   ) {
     return new Provider() {
       @Override
@@ -61,12 +66,15 @@ public class ArchiveProviders {
           BiPredicate<? super V, ? super C> isBetterThan
       ) {
         return new DynamicBinaryTreeArchive<>(
-            contentInitializer,
-            contentUpdater,
-            isBetterThan,
             range1,
             range2,
-            maxNOfPoints
+            maxNOfPoints,
+            contentInitializer,
+            contentUpdater,
+            switch (type) {
+              case RANDOM -> Strategy.random(randomSplitP, randomGenerator).get();
+              case BEST -> Strategy.comparison(isBetterThan).get();
+            }
         );
       }
     };
@@ -74,12 +82,14 @@ public class ArchiveProviders {
 
   @Cacheable
   public static NumericalKeyArchive.Provider dynamicVoronoi(
-      @Param(value = "name", iS = "dVoronoi({maxNOfPoints})") String name,
+      @Param(value = "name", iS = "dVoronoi({type}-{maxNOfPoints})") String name,
       @Param("range1") DoubleRange range1,
       @Param("range2") DoubleRange range2,
       @Param(value = "initialNOfPoints", dI = 25) int initialNOfPoints,
       @Param(value = "maxNOfPoints", dI = 100) int maxNOfPoints,
-      @Param(value = "randomGenerator", dNPM = "m.defaultRG()") RandomGenerator randomGenerator
+      @Param(value = "randomGenerator", dNPM = "m.defaultRG()") RandomGenerator randomGenerator,
+      @Param(value = "randomSplitP", dD = 0.05d) double randomSplitP,
+      @Param(value = "type", dS = "best") AbstractSplitterArchive.Strategy.Type type
   ) {
     return new Provider() {
       @Override
@@ -97,7 +107,10 @@ public class ArchiveProviders {
             randomGenerator,
             contentInitializer,
             contentUpdater,
-            isBetterThan
+            switch (type) {
+              case RANDOM -> Strategy.random(randomSplitP, randomGenerator).get();
+              case BEST -> Strategy.comparison(isBetterThan).get();
+            }
         );
       }
     };

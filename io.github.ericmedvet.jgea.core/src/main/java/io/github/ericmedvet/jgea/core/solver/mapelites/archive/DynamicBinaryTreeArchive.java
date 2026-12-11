@@ -32,12 +32,11 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.function.BiFunction;
-import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class DynamicBinaryTreeArchive<V, C> extends AbstractBestReplacerArchive<List<Double>, Point, V, C> implements TwoDKeyArchive<V, C> {
+public class DynamicBinaryTreeArchive<V, C> extends AbstractSplitterArchive<List<Double>, Point, V, C> implements TwoDKeyArchive<V, C> {
 
   private final DoubleRange xRange;
   private final DoubleRange yRange;
@@ -45,14 +44,14 @@ public class DynamicBinaryTreeArchive<V, C> extends AbstractBestReplacerArchive<
   private Tree<Object> tree;
 
   public DynamicBinaryTreeArchive(
-      Function<V, C> contentInitializer,
-      BiFunction<C, V, C> contentUpdater,
-      BiPredicate<? super V, ? super C> isBetterThan,
       DoubleRange xRange,
       DoubleRange yRange,
-      int maxNOfPoints
+      int maxNOfPoints,
+      Function<V, C> contentInitializer,
+      BiFunction<C, V, C> contentUpdater,
+      Strategy<? super List<Double>, ? super Point, ? super V, ? super C> strategy
   ) {
-    super(contentInitializer, contentUpdater, isBetterThan);
+    super(contentInitializer, contentUpdater, strategy);
     this.xRange = xRange;
     this.yRange = yRange;
     this.maxNOfPoints = maxNOfPoints;
@@ -229,8 +228,6 @@ public class DynamicBinaryTreeArchive<V, C> extends AbstractBestReplacerArchive<
           toMergeLineage
       );
     }
-    bestHashes.clear();
-    bestHashes.add(newPoint);
     return true;
   }
 

@@ -32,11 +32,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
-import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.random.RandomGenerator;
 
-public class DynamicVoronoiArchive<V, C> extends AbstractBestReplacerArchive<List<Double>, Point, V, C> implements TwoDKeyArchive<V, C> {
+public class DynamicVoronoiArchive<V, C> extends AbstractSplitterArchive<List<Double>, Point, V, C> implements TwoDKeyArchive<V, C> {
 
   private final DoubleRange xRange;
   private final DoubleRange yRange;
@@ -51,7 +50,7 @@ public class DynamicVoronoiArchive<V, C> extends AbstractBestReplacerArchive<Lis
       RandomGenerator randomGenerator,
       Function<V, C> contentInitializer,
       BiFunction<C, V, C> contentUpdater,
-      BiPredicate<? super V, ? super C> isBetterThan
+      Strategy<? super List<Double>, ? super Point, ? super V, ? super C> strategy
   ) {
     this.xRange = xRange;
     this.yRange = yRange;
@@ -70,7 +69,7 @@ public class DynamicVoronoiArchive<V, C> extends AbstractBestReplacerArchive<Lis
     super(
         contentInitializer,
         contentUpdater,
-        isBetterThan
+        strategy
     );
   }
 
@@ -133,8 +132,6 @@ public class DynamicVoronoiArchive<V, C> extends AbstractBestReplacerArchive<Lis
         map.remove(toRemoveHash);
       }
       spatialHash = new SpatialHash(newHashes);
-      bestHashes.clear();
-      bestHashes.add(newPoint);
       return true;
     }
     return false;

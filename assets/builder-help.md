@@ -5462,29 +5462,34 @@ Aliases: `ea.s.mapelites.a`, `ea.s.mapelites.archive`, `ea.s.me.a`, `ea.s.me.arc
 
 ### Builder `ea.solver.mapelites.archive.dynamicBinaryTree()`
 
-`ea.s.me.a.dynamicBinaryTree(name; range1; range2; maxNOfPoints)`
+`ea.s.me.a.dynamicBinaryTree(name; range1; range2; maxNOfPoints; randomGenerator; randomSplitP; type)`
 
 | Param | Type | Default | Java type |
 | --- | --- | --- | --- |
-| `name` | s | `''dTree({maxNOfPoints})''` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `name` | s | `''dTree({type}-{maxNOfPoints})''` | <code><abbr title="java.lang.String">String</abbr></code> |
 | `range1` | npm |  | <code><abbr title="io.github.ericmedvet.jnb.datastructure.DoubleRange">DoubleRange</abbr></code> |
 | `range2` | npm |  | <code><abbr title="io.github.ericmedvet.jnb.datastructure.DoubleRange">DoubleRange</abbr></code> |
 | `maxNOfPoints` | i | `100` | <code>int</code> |
+| `randomGenerator` | npm | `m.defaultRG()` | <code><abbr title="java.util.random.RandomGenerator">RandomGenerator</abbr></code> |
+| `randomSplitP` | d | `0.05` | <code>double</code> |
+| `type` | e | `BEST` | <code><abbr title="io.github.ericmedvet.jgea.core.solver.mapelites.archive.AbstractSplitterArchive$Strategy$Type">AbstractSplitterArchive$Strategy$Type</abbr></code> |
 
 Produces <code><abbr title="io.github.ericmedvet.jgea.core.solver.mapelites.archive.NumericalKeyArchive$Provider">NumericalKeyArchive$Provider</abbr></code>; built from `io.github.ericmedvet.jgea.experimenter.builders.ArchiveProviders.dynamicBinaryTree()` by jgea-experimenter:2.8.2-SNAPSHOT
 
 ### Builder `ea.solver.mapelites.archive.dynamicVoronoi()`
 
-`ea.s.me.a.dynamicVoronoi(name; range1; range2; initialNOfPoints; maxNOfPoints; randomGenerator)`
+`ea.s.me.a.dynamicVoronoi(name; range1; range2; initialNOfPoints; maxNOfPoints; randomGenerator; randomSplitP; type)`
 
 | Param | Type | Default | Java type |
 | --- | --- | --- | --- |
-| `name` | s | `''dVoronoi({maxNOfPoints})''` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `name` | s | `''dVoronoi({type}-{maxNOfPoints})''` | <code><abbr title="java.lang.String">String</abbr></code> |
 | `range1` | npm |  | <code><abbr title="io.github.ericmedvet.jnb.datastructure.DoubleRange">DoubleRange</abbr></code> |
 | `range2` | npm |  | <code><abbr title="io.github.ericmedvet.jnb.datastructure.DoubleRange">DoubleRange</abbr></code> |
 | `initialNOfPoints` | i | `25` | <code>int</code> |
 | `maxNOfPoints` | i | `100` | <code>int</code> |
 | `randomGenerator` | npm | `m.defaultRG()` | <code><abbr title="java.util.random.RandomGenerator">RandomGenerator</abbr></code> |
+| `randomSplitP` | d | `0.05` | <code>double</code> |
+| `type` | e | `BEST` | <code><abbr title="io.github.ericmedvet.jgea.core.solver.mapelites.archive.AbstractSplitterArchive$Strategy$Type">AbstractSplitterArchive$Strategy$Type</abbr></code> |
 
 Produces <code><abbr title="io.github.ericmedvet.jgea.core.solver.mapelites.archive.NumericalKeyArchive$Provider">NumericalKeyArchive$Provider</abbr></code>; built from `io.github.ericmedvet.jgea.experimenter.builders.ArchiveProviders.dynamicVoronoi()` by jgea-experimenter:2.8.2-SNAPSHOT
 
