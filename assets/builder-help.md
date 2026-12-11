@@ -1516,6 +1516,32 @@ Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.FormattedName
 
 Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.NamedFunction">NamedFunction</abbr>&lt;X, I&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.best()` by jgea-experimenter:2.8.2-SNAPSHOT
 
+### Builder `ea.function.bsSlice()`
+
+`ea.f.bsSlice(from; to; relative; of; name)`
+
+| Param | Type | Default | Java type |
+| --- | --- | --- | --- |
+| `from` | d |  | <code>double</code> |
+| `to` | d |  | <code>double</code> |
+| `relative` | b | `true` | <code>boolean</code> |
+| `of` | npm | `f.identity()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;X, <abbr title="io.github.ericmedvet.jgea.core.representation.sequence.bit.BitString">BitString</abbr>&gt;</code> |
+| `name` | s | `''[{from}-{to}]''` | <code><abbr title="java.lang.String">String</abbr></code> |
+
+Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.NamedFunction">NamedFunction</abbr>&lt;X, <abbr title="io.github.ericmedvet.jgea.core.representation.sequence.bit.BitString">BitString</abbr>&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.bsSlice()` by jgea-experimenter:2.8.2-SNAPSHOT
+
+### Builder `ea.function.bsToInt()`
+
+`ea.f.bsToInt(of; name; format)`
+
+| Param | Type | Default | Java type |
+| --- | --- | --- | --- |
+| `of` | npm | `f.identity()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;X, <abbr title="io.github.ericmedvet.jgea.core.representation.sequence.bit.BitString">BitString</abbr>&gt;</code> |
+| `name` | s | `''to.int''` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `format` | s | `%d` | <code><abbr title="java.lang.String">String</abbr></code> |
+
+Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.FormattedNamedFunction">FormattedNamedFunction</abbr>&lt;X, <abbr title="java.lang.Integer">Integer</abbr>&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.bsToInt()` by jgea-experimenter:2.8.2-SNAPSHOT
+
 ### Builder `ea.function.coMeArchive1()`
 
 `ea.f.coMeArchive1(of)`
