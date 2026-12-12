@@ -109,7 +109,9 @@ public class SyntheticProblems {
   ) {
     if (targets.size() % 3 != 0) {
       throw new IllegalArgumentException(
-          "targets should be a list of triplets of numbers; wrong size is %d".formatted(targets.size())
+          "targets should be a list of triplets of numbers; wrong size is %d".formatted(
+              targets.size()
+          )
       );
     }
     return new GaussianMixture2D(
@@ -234,9 +236,10 @@ public class SyntheticProblems {
   @Cacheable
   public static OneMax oneMax(
       @Param(value = "name", iS = "oneMax-{p}") String name,
-      @Param(value = "p", dI = 100) int p
+      @Param(value = "p", dI = 100) int p,
+      @Param(value = "type", dS = "minimize") OneMax.Type type
   ) {
-    return new OneMax(p);
+    return new OneMax(p, type);
   }
 
   @SuppressWarnings("unused")

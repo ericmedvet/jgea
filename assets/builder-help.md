@@ -4524,12 +4524,13 @@ Produces <code><abbr title="io.github.ericmedvet.jgea.problem.synthetic.MultiObj
 
 ### Builder `ea.problem.synthetic.oneMax()`
 
-`ea.p.s.oneMax(name; p)`
+`ea.p.s.oneMax(name; p; type)`
 
 | Param | Type | Default | Java type |
 | --- | --- | --- | --- |
 | `name` | s | `''oneMax-{p}''` | <code><abbr title="java.lang.String">String</abbr></code> |
 | `p` | i | `100` | <code>int</code> |
+| `type` | e | `MINIMIZE` | <code><abbr title="io.github.ericmedvet.jgea.problem.synthetic.OneMax$Type">OneMax$Type</abbr></code> |
 
 Produces <code><abbr title="io.github.ericmedvet.jgea.problem.synthetic.OneMax">OneMax</abbr></code>; built from `io.github.ericmedvet.jgea.experimenter.builders.SyntheticProblems.oneMax()` by jgea-experimenter:2.8.2-SNAPSHOT
 
@@ -5504,7 +5505,7 @@ Aliases: `ea.s.mapelites.a`, `ea.s.mapelites.archive`, `ea.s.me.a`, `ea.s.me.arc
 
 | Param | Type | Default | Java type |
 | --- | --- | --- | --- |
-| `name` | s | `''dTree({type}-{maxNOfPoints})''` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `name` | s | `''dTree[{type}-{maxNOfPoints}]''` | <code><abbr title="java.lang.String">String</abbr></code> |
 | `range1` | npm |  | <code><abbr title="io.github.ericmedvet.jnb.datastructure.DoubleRange">DoubleRange</abbr></code> |
 | `range2` | npm |  | <code><abbr title="io.github.ericmedvet.jnb.datastructure.DoubleRange">DoubleRange</abbr></code> |
 | `maxNOfPoints` | i | `100` | <code>int</code> |
@@ -5520,7 +5521,7 @@ Produces <code><abbr title="io.github.ericmedvet.jgea.core.solver.mapelites.arch
 
 | Param | Type | Default | Java type |
 | --- | --- | --- | --- |
-| `name` | s | `''dVoronoi({type}-{maxNOfPoints})''` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `name` | s | `''dVoronoi[{type}-{maxNOfPoints}]''` | <code><abbr title="java.lang.String">String</abbr></code> |
 | `range1` | npm |  | <code><abbr title="io.github.ericmedvet.jnb.datastructure.DoubleRange">DoubleRange</abbr></code> |
 | `range2` | npm |  | <code><abbr title="io.github.ericmedvet.jnb.datastructure.DoubleRange">DoubleRange</abbr></code> |
 | `initialNOfPoints` | i | `25` | <code>int</code> |

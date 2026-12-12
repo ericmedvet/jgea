@@ -22,6 +22,7 @@ package io.github.ericmedvet.jgea.problem.synthetic;
 
 import io.github.ericmedvet.jgea.core.problem.ComparableQualityBasedProblem;
 import io.github.ericmedvet.jgea.core.representation.sequence.bit.BitString;
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -29,16 +30,21 @@ public class OneMax implements ComparableQualityBasedProblem<BitString, Double> 
 
   private final int p;
   private final Function<BitString, Double> fitnessFunction;
+  private final Type type;
 
-  public OneMax(int p) {
+  public OneMax(int p, Type type) {
     this.p = p;
+    this.type = type;
     fitnessFunction = b -> {
       if (b.size() != p) {
         throw new IllegalArgumentException("Wrong input size: %d expected, %d found".formatted(p, b.size()));
       }
-      return 1d - (double) b.nOfOnes() / (double) b.size();
+      return switch (type) {
+        case MAXIMIZE -> (double) b.nOfOnes() / (double) b.size();
+        case MINIMIZE -> 1d - (double) b.nOfOnes() / (double) b.size();
+      };
     };
-  }
+  };
 
   @Override
   public Optional<BitString> example() {
@@ -49,4 +55,14 @@ public class OneMax implements ComparableQualityBasedProblem<BitString, Double> 
   public Function<BitString, Double> qualityFunction() {
     return fitnessFunction;
   }
+
+  @Override
+  public Comparator<Double> totalOrderComparator() {
+    return switch (type) {
+      case MAXIMIZE -> Comparator.reverseOrder();
+      case MINIMIZE -> Comparable::compareTo;
+    };
+  }
+
+  public enum Type { MAXIMIZE, MINIMIZE }
 }

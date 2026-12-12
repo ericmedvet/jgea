@@ -49,7 +49,7 @@ public class ArchiveProviders {
 
   @Cacheable
   public static NumericalKeyArchive.Provider dynamicBinaryTree(
-      @Param(value = "name", iS = "dTree({type}-{maxNOfPoints})") String name,
+      @Param(value = "name", iS = "dTree[{type}-{maxNOfPoints}]") String name,
       @Param("range1") DoubleRange range1,
       @Param("range2") DoubleRange range2,
       @Param(value = "maxNOfPoints", dI = 100) int maxNOfPoints,
@@ -82,7 +82,7 @@ public class ArchiveProviders {
 
   @Cacheable
   public static NumericalKeyArchive.Provider dynamicVoronoi(
-      @Param(value = "name", iS = "dVoronoi({type}-{maxNOfPoints})") String name,
+      @Param(value = "name", iS = "dVoronoi[{type}-{maxNOfPoints}]") String name,
       @Param("range1") DoubleRange range1,
       @Param("range2") DoubleRange range2,
       @Param(value = "initialNOfPoints", dI = 25) int initialNOfPoints,
