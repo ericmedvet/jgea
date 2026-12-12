@@ -397,7 +397,7 @@ public class Solvers {
 
   @Cacheable
   public static <G, S, Q> Function<S, MapElites<G, S, Q>> mapElites(
-      @Param(value = "name", dS = "me") String name,
+      @Param(value = "name", iS = "me[{archive.name}]") String name,
       @Param("representation") Function<G, Representation<G>> representation,
       @Param(value = "mapper", dNPM = "ea.m.identity()") InvertibleMapper<G, S> mapper,
       @Param(value = "nPop", dI = 100) int nPop,
@@ -678,7 +678,7 @@ public class Solvers {
 
   @Cacheable
   public static <G, S, Q> Function<S, TraceElite<G, S, Q>> traceElites(
-      @Param(value = "name", dS = "te") String name,
+      @Param(value = "name", iS = "te[{archive.name}]") String name,
       @Param("representation") Function<G, Representation<G>> representation,
       @Param(value = "mapper", dNPM = "ea.m.identity()") InvertibleMapper<G, S> mapper,
       @Param(value = "nPop", dI = 100) int nPop,

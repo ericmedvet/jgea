@@ -40,18 +40,22 @@ public record BitString(boolean[] bits) implements Sized, Serializable, Cloneabl
     this(toArray(booleans));
   }
 
-  private static boolean[] toArray(List<Boolean> booleans) {
-    boolean[] bits = new boolean[booleans.size()];
-    IntStream.range(0, booleans.size()).forEach(i -> bits[i] = booleans.get(i));
-    return bits;
-  }
-
   private static boolean[] fromString(String s) {
     boolean[] bits = new boolean[s.length()];
     for (int i = 0; i < s.length(); i = i + 1) {
       bits[i] = s.charAt(i) != '0';
     }
     return bits;
+  }
+
+  private static boolean[] toArray(List<Boolean> booleans) {
+    boolean[] bits = new boolean[booleans.size()];
+    IntStream.range(0, booleans.size()).forEach(i -> bits[i] = booleans.get(i));
+    return bits;
+  }
+
+  public List<Double> asDoubleString() {
+    return IntStream.range(0, bits.length).mapToObj(i -> bits[i] ? 1d : 0d).toList();
   }
 
   @SuppressWarnings("MethodDoesntCallSuperMethod")
@@ -87,15 +91,6 @@ public record BitString(boolean[] bits) implements Sized, Serializable, Cloneabl
     return Arrays.hashCode(bits);
   }
 
-  @Override
-  public String toString() {
-    StringBuilder sb = new StringBuilder();
-    for (boolean bit : bits) {
-      sb.append(bit ? '1' : '0');
-    }
-    return sb.toString();
-  }
-
   public int nOfOnes() {
     int n = 0;
     for (boolean bit : bits) {
@@ -125,7 +120,26 @@ public record BitString(boolean[] bits) implements Sized, Serializable, Cloneabl
     return s;
   }
 
-  public List<Double> asDoubleString() {
-    return IntStream.range(0, bits.length).mapToObj(i -> bits[i] ? 1d : 0d).toList();
+  @Override
+  public String toString() {
+    StringBuilder sb = new StringBuilder();
+    for (boolean bit : bits) {
+      sb.append(bit ? '1' : '0');
+    }
+    return sb.toString();
+  }
+
+  public double toUnitDouble() {
+    BitString bs = this;
+    if (bits.length > Integer.SIZE / 2) {
+      bs = bs.compress(Integer.SIZE / 2);
+    }
+    double ones = 0;
+    double all = 0;
+    for (int i = 0; i < bs.size(); i = i + 1) {
+      ones = ones + ((bs.bits[i] ? 1 : 0) * Math.pow(2, i));
+      all = all + Math.pow(2, i);
+    }
+    return ones / all;
   }
 }

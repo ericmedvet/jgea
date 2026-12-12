@@ -261,6 +261,16 @@ public class Functions {
   }
 
   @Cacheable
+  public static <X> FormattedNamedFunction<X, Double> bsToUnitDouble(
+      @Param(value = "of", dNPM = "f.identity()") Function<X, BitString> beforeF,
+      @Param(value = "name", iS = "to.unit.double") String name,
+      @Param(value = "format", dS = "%.3f") String format
+  ) {
+    Function<BitString, Double> f = BitString::toUnitDouble;
+    return FormattedNamedFunction.from(f, name, format).compose(beforeF);
+  }
+
+  @Cacheable
   public static <X, G, S, Q> NamedFunction<X, NumericalKeyArchive<? extends MEIndividual<G, S, Q>, ? extends MEIndividual<G, S, Q>>> coMeArchive1(
       @Param(value = "of", dNPM = "f.identity()") Function<X, CoMEPopulationState<G, ?, S, ?, ?, Q, ?>> beforeF
   ) {

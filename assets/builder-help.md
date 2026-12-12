@@ -1542,6 +1542,18 @@ Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.NamedFunction
 
 Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.FormattedNamedFunction">FormattedNamedFunction</abbr>&lt;X, <abbr title="java.lang.Integer">Integer</abbr>&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.bsToInt()` by jgea-experimenter:2.8.2-SNAPSHOT
 
+### Builder `ea.function.bsToUnitDouble()`
+
+`ea.f.bsToUnitDouble(of; name; format)`
+
+| Param | Type | Default | Java type |
+| --- | --- | --- | --- |
+| `of` | npm | `f.identity()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;X, <abbr title="io.github.ericmedvet.jgea.core.representation.sequence.bit.BitString">BitString</abbr>&gt;</code> |
+| `name` | s | `''to.unit.double''` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `format` | s | `%.3f` | <code><abbr title="java.lang.String">String</abbr></code> |
+
+Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.FormattedNamedFunction">FormattedNamedFunction</abbr>&lt;X, <abbr title="java.lang.Double">Double</abbr>&gt;</code>; built from `io.github.ericmedvet.jgea.experimenter.builders.Functions.bsToUnitDouble()` by jgea-experimenter:2.8.2-SNAPSHOT
+
 ### Builder `ea.function.coMeArchive1()`
 
 `ea.f.coMeArchive1(of)`
@@ -5270,7 +5282,7 @@ Produces <code><abbr title="java.util.function.Function">Function</abbr>&lt;S, <
 
 | Param | Type | Default | Java type |
 | --- | --- | --- | --- |
-| `name` | s | `me` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `name` | s | `''me[{archive.name}]''` | <code><abbr title="java.lang.String">String</abbr></code> |
 | `representation` | npm |  | <code><abbr title="java.util.function.Function">Function</abbr>&lt;G, <abbr title="io.github.ericmedvet.jgea.experimenter.Representation">Representation</abbr>&lt;G&gt;&gt;</code> |
 | `mapper` | npm | `ea.m.identity()` | <code><abbr title="io.github.ericmedvet.jgea.core.InvertibleMapper">InvertibleMapper</abbr>&lt;G, S&gt;</code> |
 | `nPop` | i | `100` | <code>int</code> |
@@ -5451,7 +5463,7 @@ Produces <code><abbr title="java.util.function.Function">Function</abbr>&lt;S, <
 
 | Param | Type | Default | Java type |
 | --- | --- | --- | --- |
-| `name` | s | `te` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `name` | s | `''te[{archive.name}]''` | <code><abbr title="java.lang.String">String</abbr></code> |
 | `representation` | npm |  | <code><abbr title="java.util.function.Function">Function</abbr>&lt;G, <abbr title="io.github.ericmedvet.jgea.experimenter.Representation">Representation</abbr>&lt;G&gt;&gt;</code> |
 | `mapper` | npm | `ea.m.identity()` | <code><abbr title="io.github.ericmedvet.jgea.core.InvertibleMapper">InvertibleMapper</abbr>&lt;G, S&gt;</code> |
 | `nPop` | i | `100` | <code>int</code> |
@@ -5910,14 +5922,15 @@ Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.NamedFunction
 
 ### Builder `function.as()`
 
-`f.as(of; name)`
+`f.as(of; format; name)`
 
 | Param | Type | Default | Java type |
 | --- | --- | --- | --- |
 | `of` | npm | `f.identity()` | <code><abbr title="java.util.function.Function">Function</abbr>&lt;X, Y&gt;</code> |
-| `name` | s |  | <code><abbr title="java.lang.String">String</abbr></code> |
+| `format` | s | `` | <code><abbr title="java.lang.String">String</abbr></code> |
+| `name` | s | `` | <code><abbr title="java.lang.String">String</abbr></code> |
 
-Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.NamedFunction">NamedFunction</abbr>&lt;X, Y&gt;</code>; built from `io.github.ericmedvet.jnb.buildable.Functions.as()` by jgea-experimenter:2.8.2-SNAPSHOT
+Produces <code><abbr title="io.github.ericmedvet.jnb.datastructure.FormattedNamedFunction">FormattedNamedFunction</abbr>&lt;X, Y&gt;</code>; built from `io.github.ericmedvet.jnb.buildable.Functions.as()` by jgea-experimenter:2.8.2-SNAPSHOT
 
 ### Builder `function.auc()`
 
