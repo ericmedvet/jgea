@@ -165,7 +165,7 @@ public interface UnivariateRegressionProblem extends SimpleEBMOProblem<NamedUniv
   default TriFunction<Map<String, Double>, Double, Double, Outcome> errorFunction() {
     return Naming.named(
         "aY|pY",
-        (TriFunction<Map<String, Double>, Double, Double, Outcome>) (input, actualY, preditectY) -> new Outcome(
+        (TriFunction<Map<String, Double>, Double, Double, Outcome>) (_, actualY, preditectY) -> new Outcome(
             actualY,
             preditectY
         )
@@ -196,7 +196,7 @@ public interface UnivariateRegressionProblem extends SimpleEBMOProblem<NamedUniv
     Example<Map<String, Double>, Double> example = caseProvider().first();
     return Optional.of(
         NamedUnivariateRealFunction.from(
-            UnivariateRealFunction.from(inputs -> 0d, example.input().size()),
+            UnivariateRealFunction.from(_ -> 0d, example.input().size()),
             example.input().keySet().stream().sorted().toList(),
             yVarName()
         )
