@@ -160,7 +160,8 @@ public class DynamicBinaryTreeArchive<V, C> extends AbstractSplitterArchive<List
         .collect(
             Collectors.toMap(
                 e -> rectangleFor(e.getKey(), tree, xRange, yRange),
-                Entry::getValue
+                Entry::getValue,
+                (r, _) -> r
             )
         );
   }
